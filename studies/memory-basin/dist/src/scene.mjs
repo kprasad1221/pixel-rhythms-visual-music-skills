@@ -37,7 +37,21 @@ export async function createScene(mount, field, voices, canvas, context, invalid
   const camera=new T.OrthographicCamera(-1,1,1,-1,.01,20);
   camera.position.set(0,3.18,3.90); camera.lookAt(0,-.017,0);
   camera.updateMatrixWorld();
-  const texture=new T.DataTexture(field.bytes, field.size, field.size, T.RGBAFormat,T.UnsignedByteType);
+  const {ink}=field;
+  // Half floats preserve faint slopes without stepping in a moving highlight.
+  const relief=new T.DataTexture(new Uint16Array(ink.map.length), ink.n, ink.n, T.RGBAFormat,T.HalfFloatType);
+  relief.minFilter=relief.magFilter=T.LinearFilter;
+  const texture=new T.DataTexture(new Uint16Array(field.bytes.length), field.size, field.size, T.RGBAFormat,T.HalfFloatType);
+  function upload(){
+    const a=texture.image.data,b=relief.image.data,half=T.DataUtils.toHalfFloat;
+    for(let k=0;k<a.length;k+=4){
+      a[k]=half(.50196+.647*field.height[k/4]);
+      a[k+1]=half(Math.min(1,field.wet[k/4]*1.216));
+      a[k+2]=half(Math.min(1,field.residue[k/4]*1.118));
+    }
+    for(let i=0;i<b.length;i++)b[i]=half(ink.map[i]);
+    texture.needsUpdate=relief.needsUpdate=true;
+  }
   texture.minFilter=texture.magFilter=T.LinearFilter;
   texture.needsUpdate=true;
   const loader=new T.TextureLoader();
@@ -49,8 +63,8 @@ export async function createScene(mount, field, voices, canvas, context, invalid
     uShape:{value:new T.Vector2()},uAccent:{value:new T.Vector3()},uGold:{value:new T.Vector3()},
     uLook:{value:0},uLights:{value:lampArray},uMemory:{value:1},uShell:{value:shells[0]}
   };
-  const waterUniforms={...shared,uField:{value:texture},uInlay:{value:maps[0]},uTexel:{value:1/field.size},uCursor:{value:new T.Vector2(9,9)},uHover:{value:0}};
-  const waterGeometry=radialMesh(Array.from({length:81},(_,k)=>[WATER_RADIUS*k/80,WATER_HEIGHT]),240,false);
+  const waterUniforms={...shared,uInk:{value:relief},uInkDx:{value:1/ink.n},uMusic:{value:new T.Vector4()},uField:{value:texture},uInlay:{value:maps[0]},uTexel:{value:1/field.size},uCursor:{value:new T.Vector2(9,9)},uHover:{value:0}};
+  const waterGeometry=radialMesh(Array.from({length:113},(_,k)=>[WATER_RADIUS*k/112,WATER_HEIGHT]),320,false);
   world.add(new T.Mesh(waterGeometry,new T.ShaderMaterial({vertexShader:waterVertex,fragmentShader:waterFragment,uniforms:waterUniforms,side:T.DoubleSide})));
   const profile=[
     [.784,-.132,.00],[.836,-.140,.09],[.858,-.138,.18],[.872,-.125,.23],[.892,-.124,.28],
@@ -66,15 +80,15 @@ export async function createScene(mount, field, voices, canvas, context, invalid
   }));
   shadow.rotation.x=-Math.PI/2;shadow.position.set(.025,-.155,.01);shadow.renderOrder=-1;world.add(shadow);
 
-  const capacity=2304, particles=new T.BufferGeometry(),pos=new Float32Array(capacity*3),color=new Float32Array(capacity*3);
-  const strength=new Float32Array(capacity),diameter=new Float32Array(capacity);
-  for (const [key,array,dim] of [['position',pos,3],['sparkColor',color,3],['strength',strength,1],['diameter',diameter,1]]) {
+  const capacity=6500, particles=new T.BufferGeometry(),pos=new Float32Array(capacity*3),color=new Float32Array(capacity*3);
+  const layer=new Float32Array(capacity),strength=new Float32Array(capacity),diameter=new Float32Array(capacity);
+  for (const [key,array,dim] of [['layer',layer,1],['position',pos,3],['sparkColor',color,3],['strength',strength,1],['diameter',diameter,1]]) {
     particles.setAttribute(key,new T.BufferAttribute(array,dim).setUsage(T.DynamicDrawUsage));
   }
   particles.setDrawRange(0,0);
   const pixels={value:1};
   const points=new T.Points(particles,new T.ShaderMaterial({
-    vertexShader:pointVertex,fragmentShader:pointFragment,uniforms:{uPixels:pixels},
+    vertexShader:pointVertex,fragmentShader:pointFragment,uniforms:{uPixels:pixels,uInlay:waterUniforms.uInlay},
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:true
   }));
   points.frustumCulled=false;points.renderOrder=3;world.add(points);
@@ -113,7 +127,8 @@ export async function createScene(mount, field, voices, canvas, context, invalid
   return {
     canvas, setMaterial, pick,
     render({dirty,memory,reply,hover}) {
-      if (dirty)texture.needsUpdate=true;
+      if(dirty)upload();
+      waterUniforms.uMusic.value.set(ink.pad,ink.arp,ink.hats,ink.bass);
       shared.uMemory.value=+memory;
       waterUniforms.uHover.value=hover?1:0;
       if(hover)waterUniforms.uCursor.value.set(hover.x,hover.z);
@@ -126,11 +141,13 @@ export async function createScene(mount, field, voices, canvas, context, invalid
           const a=e.angle+(e.id%2?1:-1)*(.21+t*.74);
           lampArray[lights++].set(.90*Math.cos(a),.90*Math.sin(a),Math.sin(t/.98*Math.PI)*e.strength,0);
         }
-        visitSparks(voices,current,(x,y,z,level,size,tint)=>{
+        const emit=(x,y,z,level,size,tint,kind=0)=>{
           if(num>=capacity)return;
           pos[num*3]=x;pos[num*3+1]=y;pos[num*3+2]=z;
-          color.set(tint,num*3);strength[num]=level;diameter[num]=size;num++;
-        });
+          layer[num]=kind;color.set(tint,num*3);strength[num]=level;diameter[num]=size;num++;
+        };
+        field.threads.visit(current,+memory,emit);
+        visitSparks(voices,current,emit);
       }
       if(num || lastCount) {
         for(const attr of Object.values(particles.attributes))attr.needsUpdate=true;
@@ -139,6 +156,6 @@ export async function createScene(mount, field, voices, canvas, context, invalid
       lastCount=num;
       renderer.render(world,camera);
     },
-    dispose() { observer.disconnect();world.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});[...maps,...shells].forEach(t=>t.dispose());texture.dispose();renderer.dispose();canvas.remove(); }
+    dispose() { observer.disconnect();world.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});[...maps,...shells].forEach(t=>t.dispose());texture.dispose();relief.dispose();renderer.dispose();canvas.remove(); }
   };
 }

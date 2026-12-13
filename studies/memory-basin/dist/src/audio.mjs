@@ -1,4 +1,5 @@
-const DEFAULT_AUDIO = './assets/basin-nocturne.mp3';
+import {Score, WIDTH, fromMix} from './score.mjs';
+const TRACKS = {bell:'./assets/bell-iii.mp3',score:'./assets/basin-nocturne.mp3'};
 const BANDS = [[40, 220], [240, 1700], [1850, 8500]];
 // Measured from the packaged recording with a Blackman-windowed 2048-sample FFT.
 const SCORE_RANGES = [[-59, -25], [-59, -36], [-85, -56]];
@@ -48,7 +49,13 @@ export class BasinAudio {
     this.muted = false;
     this.volume = 0.73;
     this.generation = 0;
-    player.src = DEFAULT_AUDIO;
+    this.source='bell';
+    player.src=TRACKS.bell;
+    this.resetMeter();
+    this.loading=fetch('./assets/bell-iii.bin').then(r=>{
+      if(!r.ok)throw new Error('No score');
+      return r.arrayBuffer();
+    }).then(b=>{this.score=new Score(new Uint8Array(b));}).catch(()=>{this.liveFallback=true;});
   }
   async unlock() {
     if (!this.context) {
@@ -60,6 +67,8 @@ export class BasinAudio {
       this.analyser.fftSize = 2048;
       this.analyser.smoothingTimeConstant = 0.12;
       this.spectrum = new Float32Array(this.analyser.frequencyBinCount);
+      this.pcm=new Float32Array(this.analyser.fftSize);
+      this.cycle=new Float32Array(WIDTH);
       this.master = this.context.createGain();
       this.master.gain.value = this.muted ? 0 : this.volume;
       this.track.connect(this.analyser).connect(this.master);
@@ -78,8 +87,11 @@ export class BasinAudio {
     this.muted = value;
     if (this.master) this.master.gain.setTargetAtTime(value ? 0 : this.volume, this.context.currentTime, 0.023);
   }
-  sample(dt) {
+  sample(dt,lag=0) {
     if (!this.analyser || this.player.paused || this.player.seeking || this.context.state !== 'running') return null;
+    if(this.player.readyState<3)return null;
+    if(this.source==='bell' && this.score)return this.score.at(this.player.currentTime-lag);
+    this.analyser.getFloatTimeDomainData(this.pcm);
     this.analyser.getFloatFrequencyData(this.spectrum);
     const db = this.bins.map(([lo, hi]) => {
       let sum = 0;
@@ -88,9 +100,9 @@ export class BasinAudio {
     });
     const signal = this.meter.read(db, this.context.currentTime, dt);
     signal.midActive = db[1] > this.meter.ranges[1][0] + 3;
-    return signal;
+    return fromMix(signal,this.spectrum,this.pcm,this.context.sampleRate/this.analyser.fftSize,this.cycle);
   }
-  resetMeter() { this.meter.reset(this.usingFile); }
+  resetMeter() { this.meter.reset(this.source!=='score');this.score?.reset(); }
 
   async pluck(x, z, velocity = 0.7) {
     await this.unlock();
@@ -137,7 +149,7 @@ export class BasinAudio {
       if (generation !== this.generation) { URL.revokeObjectURL(url); return null; }
       const previous = this.upload;
       this.upload = {url, name: file.name.replace(/\.[^.]+$/, '') || file.name};
-      this.select(true);
+      this.select('file');
       if (previous) URL.revokeObjectURL(previous.url);
       return this.upload;
     } catch (error) {
@@ -148,11 +160,12 @@ export class BasinAudio {
       probe.removeAttribute('src'); probe.load();
     }
   }
-  select(useFile) {
+  select(source) {
     this.generation++;
     this.player.pause();
-    this.usingFile = !!(useFile && this.upload);
-    this.player.src = this.usingFile ? this.upload.url : DEFAULT_AUDIO;
+    this.usingFile = !!(source==='file' && this.upload);
+    this.source=this.usingFile?'file':(source==='bell'?'bell':'score');
+    this.player.src = this.usingFile ? this.upload.url : TRACKS[this.source];
     this.resetMeter();
     this.player.load();
   }

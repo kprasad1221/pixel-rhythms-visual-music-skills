@@ -1,14 +1,18 @@
 import { BasinAudio } from './audio.mjs';
 import { WaterField, FixedClock, BasinVoices } from './field.mjs';
+import { Ink } from './ink.mjs';
+import { Threads } from './threads.mjs';
+import { QUIET, VOICES } from './score.mjs';
 import { MATERIALS } from './materials.mjs';
 
 const $=selector=>document.querySelector(selector);
 const player=$('#player'), mount=$('#surface'), message=$('#message');
 const fileInput=$('#file'), sourceSelect=$('#source'), seek=$('#seek');
 const field=new WaterField(), voices=new BasinVoices(field), clock=new FixedClock();
+const ink=field.ink=new Ink(), threads=field.threads=new Threads();
 const audio=new BasinAudio(player);
 const state={look:0,memory:true,reply:true,hover:null};
-let scene, force=true, drag=null, lastFrame=0, brushAngle=-1.2, brushClock=0, eventSerial=0;
+let scene, force=true, drag=null, lastFrame=0;
 let noteMessageTimer, frameHandle, buildingFallback=false;
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const icon=(node,name)=>node.querySelector('use').setAttribute('href','#i-'+name);
@@ -16,12 +20,12 @@ const stamp=time=>{const s=Math.max(0,Math.floor(time||0));return Math.floor(s/6
 function notify(text) { clearTimeout(noteMessageTimer);message.textContent=text;if(text)noteMessageTimer=setTimeout(()=>message.textContent='',7000); }
 function updateTransport() {
   const playing=!player.paused&&!player.ended;
-  const label=playing?'Pause sound':audio.usingFile?'Play recording':'Play soundscape';
+  const label=playing?'Pause sound':audio.source==='bell'?'Play Bell Vault':audio.usingFile?'Play recording':'Play Nocturne';
   for(const button of document.querySelectorAll('.play-action')){
     icon(button,playing?'pause':'play');button.setAttribute('aria-label',label);
     const span=button.querySelector('span');if(span)span.textContent=label;
   }
-  const duration=Number.isFinite(player.duration)?player.duration:(audio.usingFile?0:36);
+  const duration=Number.isFinite(player.duration)?player.duration:(audio.usingFile?0:audio.source==='bell'?120:36);
   const now=player.currentTime||0;
   seek.max=duration||1;seek.value=now;seek.disabled=!duration;
   seek.style.setProperty('--fill',(duration?100*now/duration:0)+'%');
@@ -33,7 +37,7 @@ async function playPause(){
   updateTransport();
 }
 function clearHistory(){
-  field.clear();voices.reset();audio.resetMeter();clock.carry=0;brushClock=0;eventSerial=0;brushAngle=-1.2;force=true;
+  field.clear();voices.reset();audio.resetMeter();clock.carry=0;ink.reset();threads.reset();force=true;
 }
 async function manual(x,z,velocity=.82,angle=-2.33) {
   try {
@@ -44,40 +48,28 @@ async function manual(x,z,velocity=.82,angle=-2.33) {
 }
 function singleNote(){void manual(-.065,.025,.95,-2.33);}
 
-// Each microphone-free track enters via its measured spectrum. No beat grid drives these events.
-function enterAttacks(input) {
-  if(!input)return;
-  for(let band=0;band<3;band++){
-    const strength=input.hit[band];if(!strength)continue;
-    const index=++eventSerial;
-    const angle=band===0 ? -.80 + .52*Math.sin(index*1.39) : brushAngle+band*1.71+index*.87;
-    const radius=[.13,.42,.73][band];
-    voices.strike(Math.cos(angle)*radius,Math.sin(angle)*radius,strength*[1,.78,.63][band],angle,[.099,.058,.033][band]);
-  }
-}
+// Keep the transport-driven score separate from the original, playable glass taps.
 function advance(dt,input) {
   voices.tick(dt);
-  if(input?.midActive && input.level[1]>.14) {
-    const drive=input.level[1];
-    brushAngle+=dt*drive*(.57+1.2*input.level[0]);
-    brushClock+=dt;
-    if(brushClock>=1/24){
-      brushClock-=1/24;
-      const r=.38+.15*Math.sin(brushAngle*2.8)+.04*input.level[2];
-      field.deposit(r*Math.cos(brushAngle),r*Math.sin(brushAngle),.030+drive*drive*.095,.038+drive*.012);
-    }
-  } else brushClock=0;
+  if(ink.enabled.kick && input?.kick>0)field.deposit(0,0,.50*input.kick,.102);
+  ink.advance(input||QUIET,field.halfLife);
   field.advance();
+  threads.advance(field,ink);
 }
 function frame(now) {
   const elapsed=lastFrame?Math.max(0,(now-lastFrame)*.001):1/60;
   lastFrame=now;
-  const dt=Math.min(.10,elapsed),signal=audio.sample(dt);
-  const wasActive=field.running;
-  enterAttacks(signal);
-  const steps=clock.update(dt,seconds=>advance(seconds,signal));
-  const dirty=force||(steps>0&&(field.running||wasActive));
-  if(dirty)field.encode();
+  const dt=Math.min(.10,elapsed);
+  const wasActive=field.running||ink.running||threads.running;
+  let signal=null;
+  // When a frame spans several simulation steps, read each intervening
+  // waveform in order. Reading the last snapshot four times smears the beat.
+  const steps=clock.update(dt,seconds=>{
+    signal=audio.sample(seconds,Math.max(0,clock.carry-seconds));
+    advance(seconds,signal);
+  });
+  const dirty=force||(steps>0&&(field.running||ink.running||threads.running||wasActive));
+  updateVoices(now,signal);
   if(scene && (dirty||voices.replies.length||force))scene.render({dirty,memory:state.memory,reply:state.reply,hover:state.hover});
   force=false;
   frameHandle=requestAnimationFrame(frame);
@@ -143,13 +135,14 @@ async function openScene(){
     const {createScene}=await import('./scene.mjs');
     scene=await createScene(mount,field,voices,canvas,context,()=>{force=true;},()=>{void useFallback();});
     mount.dataset.renderer='webgl';wireSurface();
-  } catch{await useFallback();}
+  } catch(error){console.warn('Opening the Canvas renderer',error);await useFallback();}
 }
 void openScene();
 new ResizeObserver(()=>{force=true;}).observe(mount);
 for(const button of document.querySelectorAll('.play-action'))button.addEventListener('click',playPause);
 $('#strike').addEventListener('click',singleNote);$('#focus-strike').addEventListener('click',singleNote);
 for(const name of ['play','pause','loadedmetadata','durationchange','timeupdate','seeked','ended'])player.addEventListener(name,updateTransport);
+player.addEventListener('seeking',clearHistory);
 player.addEventListener('error',()=>notify('This recording could not be played. Choose another sound source.'));
 seek.addEventListener('input',()=>{if(Number.isFinite(player.duration)){player.currentTime=Number(seek.value);clearHistory();updateTransport();}});
 $('#memory').addEventListener('input',e=>{
@@ -178,10 +171,10 @@ $('#mute').addEventListener('click',e=>{
 });
 sourceSelect.addEventListener('change',async()=>{
   if(sourceSelect.value==='load'){
-    sourceSelect.value=audio.usingFile?'file':'score';fileInput.click();return;
+    sourceSelect.value=audio.source;fileInput.click();return;
   }
   const resume=!player.paused;
-  audio.select(sourceSelect.value==='file');clearHistory();updateTransport();notify('');
+  audio.select(sourceSelect.value);clearHistory();updateTransport();notify('');
   if(resume)await playPause();
 });
 fileInput.addEventListener('change',async()=>{
@@ -195,6 +188,46 @@ fileInput.addEventListener('change',async()=>{
     clearHistory();updateTransport();notify('');
     if(resume)await playPause();
   } catch(e){notify(e.message);}
+});
+// A/B one visual operation while the recording and stored water continue.
+const panel=$('#parts'), parts=Array.from(panel.querySelectorAll('button[data-voice]'));
+const openParts=$('#open-parts');
+let lastUI=0;
+function updateVoices(now,signal){
+  if(panel.hidden || now-lastUI<50)return;
+  lastUI=now;
+  for(const button of parts){
+    const k=button.dataset.voice;
+    const value=Math.max(signal?.[k]||0,ink[k]);
+    button.style.setProperty('--energy',Math.min(1,value*1.25).toFixed(2));
+  }
+}
+openParts.addEventListener('click',()=>{
+  panel.hidden=!panel.hidden;
+  openParts.setAttribute('aria-expanded',String(!panel.hidden));
+  if(!panel.hidden)panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+function syncVoices(){
+  for(const button of parts)button.setAttribute('aria-pressed',String(ink.enabled[button.dataset.voice]));
+  $('#all').textContent=VOICES.every(v=>ink.enabled[v])?'Clear voices':'Restore all';
+}
+for(const button of parts)button.addEventListener('click',()=>{
+  const k=button.dataset.voice;
+  ink.enabled[k]=!ink.enabled[k];syncVoices();
+});
+$('#all').addEventListener('click',()=>{
+  const value=!VOICES.every(v=>ink.enabled[v]);
+  for(const k of VOICES)ink.enabled[k]=value;
+  syncVoices();
+});
+syncVoices();
+$('#cue').addEventListener('click',async()=>{
+  if(audio.source!=='bell'){audio.select('bell');sourceSelect.value='bell';}
+  player.currentTime=38;clearHistory();updateTransport();
+  if(player.paused)await playPause();
+});
+audio.loading.then(()=>{
+  if(audio.liveFallback)notify('Using the live mix. The separate part analysis could not load.');
 });
 const notes=$('#notes');
 $('#show-notes').addEventListener('click',()=>notes.showModal());

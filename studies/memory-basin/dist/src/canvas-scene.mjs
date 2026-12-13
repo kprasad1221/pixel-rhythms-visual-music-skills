@@ -42,7 +42,7 @@ export async function createCanvasScene(mount,field,voices,invalidate) {
       const shade=ctx.createRadialGradient(0,0,.25,0,0,1);shade.addColorStop(0,'rgba(0,3,6,.94)');shade.addColorStop(1,'rgba(0,3,6,0)');
       ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
       const op=optics[current];
-      const tick=Math.floor(field.steps/2);
+      const tick=Math.floor((field.steps+field.ink.revision)/2);
       if(version!==tick || lastMemory!==memory){
         op.update(+memory);version=tick;lastMemory=memory;
       }
@@ -62,13 +62,16 @@ export async function createCanvasScene(mount,field,voices,invalidate) {
           glow.addColorStop(0,'rgba(124,224,201,'+e+')');glow.addColorStop(1,'rgba(124,224,201,0)');
           ctx.fillStyle=glow;ctx.fillRect(px-rx*.14,py-rx*.14,rx*.28,rx*.28);
         }
-        visitSparks(voices,current,(x,y,z,e,size,tint)=>{
+        const emit=(x,y,z,e,size,tint,layer=0)=>{
           const px=cx+x*rx, py=cy+z*ry-(y-WATER_HEIGHT)*rx*.77,rad=Math.max(1,size*rx/460);
+          if(layer)tint=op.tint(x,z,tint);
           const rgb=tint.map(k=>Math.round(k*255)).join(',');
           const glow=ctx.createRadialGradient(px,py,0,px,py,rad);
-          glow.addColorStop(0,'rgba(255,250,224,'+e+')');glow.addColorStop(.25,'rgba('+rgb+','+e*.83+')');glow.addColorStop(1,'rgba('+rgb+',0)');
+          glow.addColorStop(0,'rgba('+(layer===1?rgb:'255,250,224')+','+e+')');glow.addColorStop(.25,'rgba('+rgb+','+e*.83+')');glow.addColorStop(1,'rgba('+rgb+',0)');
           ctx.fillStyle=glow;ctx.fillRect(px-rad,py-rad,rad*2,rad*2);
-        });ctx.restore();
+        };
+        field.threads.visit(current,+memory,emit);
+        visitSparks(voices,current,emit);ctx.restore();
       }
       if(hover){ctx.beginPath();ctx.ellipse(cx+hover.x*rx*.952,cy+hover.z*ry*.952,rx*.035,ry*.035,0,0,Math.PI*2);ctx.strokeStyle='#b2e8d999';ctx.lineWidth=1;ctx.stroke();}
     },

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1012">
   <meta name="description" content="Play the Memory Basin, a New Atlantis sound sculpture from Pixel Rhythms Labs. Strike the liquid, listen, and watch the surface remember.">
-  <title>Memory Basin · Pixel Rhythms Labs</title>
+  <title>Memory Basin · Cymatic Study · Pixel Rhythms Labs</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="./assets/instrument-serif-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/instrument-serif-italic.woff2" crossorigin>
@@ -43,15 +43,16 @@
       <section class="performance" aria-labelledby="title">
         <div class="introduction">
           <div class="heading">
-            <p class="collection"><span aria-hidden="true"></span>New Atlantis Collection</p>
+            <p class="collection"><span aria-hidden="true"></span>New Atlantis &nbsp; / &nbsp; Study II</p>
             <h1 id="title">Memory <em>Basin</em></h1>
-            <p class="lede">A liquid instrument that remembers sound.<br class="wide-break"> Strike the water and watch a note leave its shape behind.</p>
+            <p class="lede">A melody folds the water into petals.<br class="wide-break"> Follow the light it leaves in the glass.</p>
           </div>
           <div class="action-area">
             <div class="hero-actions">
-              <button class="primary play-action" id="play" type="button"><svg><use href="#i-play"/></svg><span>Play soundscape</span></button>
+              <button class="primary play-action" id="play" type="button"><svg><use href="#i-play"/></svg><span>Play Bell Vault</span></button>
               <button class="strike-action" id="strike" type="button"><svg><use href="#i-strike"/></svg><span>Strike a note</span></button>
             </div>
+            <div class="listen"><button type="button" id="cue" title="Play Bell Vault III from the layered passage"><svg aria-hidden="true"><use href="#i-play"/></svg>Play from 0:38</button><span></span><button type="button" id="open-parts" aria-controls="parts" aria-expanded="false">Visual voices <b aria-hidden="true">+</b></button></div>
             <p class="message" id="message" role="status"></p>
           </div>
         </div>
@@ -66,6 +67,18 @@
           <button class="subtle-button" id="exit-focus" type="button"><svg><use href="#i-exit"/></svg>Return to instrument</button>
           <button class="icon-button play-action" id="focus-play" type="button" aria-label="Play soundscape"><svg><use href="#i-play"/></svg></button>
           <button class="icon-button" id="focus-strike" type="button" aria-label="Strike a note"><svg><use href="#i-strike"/></svg></button>
+        </div>
+      </section>
+      <section id="parts" aria-label="Visual voices" hidden>
+        <div class="voice-head"><p>Choose which voices paint the water. The music keeps playing.</p><button id="all" type="button">Clear voices</button></div>
+        <div class="voice-row">
+          <button type="button" data-voice="bass" aria-pressed="true"><i></i><strong>Sub-bass</strong><small>Swell</small></button>
+          <button type="button" data-voice="kick" aria-pressed="true"><i></i><strong>Kick</strong><small>Pressure</small></button>
+          <button type="button" data-voice="pad" aria-pressed="true"><i></i><strong>Pad</strong><small>Polish</small></button>
+          <button type="button" data-voice="melody" aria-pressed="true"><i></i><strong>Melody</strong><small>Contours</small></button>
+          <button type="button" data-voice="arp" aria-pressed="true"><i></i><strong>Arpeggio</strong><small>Current</small></button>
+          <button type="button" data-voice="hats" aria-pressed="true"><i></i><strong>Hi-hats</strong><small>Glints</small></button>
+          <button type="button" data-voice="tail" aria-pressed="true"><i></i><strong>Release</strong><small>Persistence</small></button>
         </div>
       </section>
       <section class="console" aria-label="Basin controls">
@@ -83,14 +96,14 @@
           <input class="range" id="memory" type="range" min="0.4" max="7" step="0.1" value="2.8" aria-label="Water memory half-life">
           <div class="switches">
             <button type="button" role="switch" aria-checked="true" class="switch" id="afterimage"><i aria-hidden="true"></i>Afterimage</button>
-            <button type="button" role="switch" aria-checked="true" class="switch" id="sparks"><i aria-hidden="true"></i>Rim sparks</button>
+            <button type="button" role="switch" aria-checked="true" class="switch" id="sparks"><i aria-hidden="true"></i>Particles</button>
           </div>
         </div>
         <div class="sound-block">
           <div class="source-heading"><h2 class="section-label"><label for="source">Sound source</label></h2><button type="button" class="mute" id="mute" aria-label="Mute sound" aria-pressed="false" title="Mute sound"><svg><use href="#i-sound"/></svg></button></div>
-          <div class="select-shell"><svg><use href="#i-note"/></svg><select id="source"><option value="score">Basin Nocturne</option><option value="load">Open audio file…</option></select><svg class="chevron"><use href="#i-down"/></svg></div>
+          <div class="select-shell"><svg><use href="#i-note"/></svg><select id="source"><option value="bell">Bell Vault III</option><option value="score">Basin Nocturne</option><option value="load">Open audio file…</option></select><svg class="chevron"><use href="#i-down"/></svg></div>
           <input id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.webm" hidden>
-          <div class="timeline"><span id="current">0:00</span><input id="seek" class="range seek" type="range" min="0" max="36" step="0.05" value="0" aria-label="Audio position"><span id="duration">0:36</span></div>
+          <div class="timeline"><span id="current">0:00</span><input id="seek" class="range seek" type="range" min="0" max="120" step="0.05" value="0" aria-label="Audio position"><span id="duration">2:00</span></div>
           <audio id="player" preload="auto" loop playsinline></audio>
         </div>
       </section>
@@ -98,9 +111,12 @@
   </div>
   <dialog id="notes" aria-labelledby="notes-title">
     <article class="notes-inner">
-      <div class="notes-top"><span class="collection"><span aria-hidden="true"></span>New Atlantis Collection</span><button id="close-notes" class="icon-button" type="button" aria-label="Close field notes"><svg><use href="#i-close"/></svg></button></div>
+      <div class="notes-top"><span class="collection"><span aria-hidden="true"></span>New Atlantis &nbsp; / &nbsp; Study II</span><button id="close-notes" class="icon-button" type="button" aria-label="Close field notes"><svg><use href="#i-close"/></svg></button></div>
       <h2 id="notes-title">Field <em>notes</em></h2>
-      <p class="notes-lede">One note can leave three different kinds of motion in the basin.</p>
+      <p class="notes-lede">Listen for two shapes in Bell Vault III. The drum sends a ring outwards. The keys fold the glass in place.</p>
+      <h3>Where the melody opens</h3>
+      <p>Play from 0:38. Watch the bright folds in Tidal Glass, then switch to Nacre Bloom while the same notes are ringing. Around 0:55 the low drums withdraw. The keys keep painting.</p>
+      <p>Open <b>Visual voices</b> and clear the voices. Bring back Melody, add Kick, then Arpeggio. The recording keeps playing through each change. Pause to see how long the wet contours remain.</p>
       <h3>Listen to a single strike</h3>
       <p>Pause the soundscape, choose Tidal Glass and strike a note. Follow the crest across the water. A cluster of sparks answers at the lip 0.46 seconds later. The crest leaves a quieter mark that keeps drifting after the sparks die.</p>
       <figure class="pulse-study">
@@ -112,13 +128,13 @@
         <figcaption>One centered test strike. <span class="water-key">Sea glass</span> shows water motion and wetness. <span class="trace-key">Amber</span> shows the stored trace.</figcaption>
       </figure>
       <h3>Compare the same moment</h3>
-      <p>Switch <b>Afterimage</b> off and back on as a trace fades. This reveals the slow layer without clearing it. <b>Water memory</b> sets its decay half-life. <b>Rim sparks</b> isolates the particle reply. Changing surfaces preserves the sound, the water and the camera.</p>
+      <p>Switch <b>Afterimage</b> off and back on as a trace fades. This reveals the slow layer without clearing it. <b>Water memory</b> sets its decay half-life. <b>Particles</b> isolates the particle reply. Changing surfaces preserves the sound, the water and the camera.</p>
       <h3>How the sound enters the water</h3>
-      <p>Low-frequency attacks push a broad wave. Midrange energy draws a narrower wet stroke. Bright attacks excite the outer water and its particle voice. The sketch measures the playing audio, including a recording opened from your device. In the original score, listen for the deep note at the opening and the high glass reply around 1.3 seconds.</p>
+      <p>For Bell Vault III, each sixtieth of a second holds a signed slice of the keys. The strongest pitch blends circular standing waves. The slice bends their contours and leaves relief in a second texture. The bass and drums supply the swell and pressure. The pad, arpeggio, hats and release are estimates from four recorded parts. Basin Nocturne and local tracks use live analysis of the stereo mix.</p>
       <h3>From the studio</h3>
       <p>The three surface inlays come from stills of the New Atlantis films. Live geometry, a two-buffer water field and particles perform over them. A lesson from the TouchDesigner brush studies carries over here. Give the passing wave and the accumulated surface separate lifetimes, then let the slope of the older mark bend the light.</p>
       <div class="notes-links">
-        <a href="https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/tree/6e885c535bffda288d8725192208dbc6fa250f09/skills" target="_blank" rel="noopener">Visual music skills</a>
+        <a href="https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/tree/study/memory-basin-cymatics/studies/memory-basin" target="_blank" rel="noopener">Study on GitHub</a>
         <a href="https://app.notion.com/p/2821f16ba96280dc9d8acd6df4e173b4" target="_blank" rel="noopener">Feedback brush study</a>
         <a href="https://app.notion.com/p/4111f16ba962811a9f0bea37fcfab3d3" target="_blank" rel="noopener">Audio Geology field study</a>
       </div>

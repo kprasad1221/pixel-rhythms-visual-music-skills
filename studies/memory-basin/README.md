@@ -1,36 +1,62 @@
-# Pixel Rhythms Memory Basin
+# Memory Basin II · Cymatic Ink
 
-An interactive New Atlantis sound sculpture. Start *Basin Nocturne*, open a local recording from **Sound source**, or strike the water in silence. Dragging paints a wet path and plays glass notes across a small scale. **N** plays a single note and **Space** controls the recording when the page itself has keyboard focus.
+A New Atlantis instrument by Pixel Rhythms Labs. A drum stroke crosses the vessel. A held note folds the same inlay in place. When the music stops, the light retreats before the engraving springs back.
 
-## Play and inspect
+[First playable checkpoint](https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/tree/checkpoint/memory-basin-v1/studies/memory-basin) · [Eight seconds of Tidal Glass](plates/after-sound.mp4) · [Compare the three surfaces](plates/three-surfaces.jpg)
 
-Serve `dist/` with a static HTTP server. The site includes its fonts, three material studies, original 36-second stereo score and Three.js dependency. It works offline after downloading the source. The WebGL 2 renderer and Canvas 2D projection read the same live field, gesture list and transport.
+![Tidal Glass just after 0:40 in Bell Vault III](plates/tidal-glass.jpg)
+
+## Play the study
+
+From this directory, serve `dist` with a static HTTP server. There is no build step or external asset dependency.
 
 ```sh
 python -m http.server 8000 --directory dist
-node --test tests/basin.test.mjs
 ```
 
-## What the new sketch takes from the guides
+Open http://localhost:8000/ and choose **Play from 0:38**. This jumps to the layered passage in Bell Vault III. The other play button uses the current playhead. **Sound source** also offers the original Basin Nocturne and local recordings. Local audio stays in the browser. Drag across the basin or press **N** for the original glass voice. **Space** toggles playback when the page itself has focus.
 
-The starting point was the [Visual Music Skills collection at its tested revision](https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/tree/6e885c535bffda288d8725192208dbc6fa250f09).
+1. Open **Visual voices**, choose **Clear voices**, enable **Melody**, then restart at 0:38. Watch where the bright fold catches the existing rings.
+2. Add **Kick**. A second, circular disturbance moves independently. Listen across 0:55, when the low drums recede but the keys continue.
+3. Add **Arpeggio** to turn the flow along the folds. Restore the full ensemble and change surface without rewinding.
+4. Pause. Toggle **Afterimage** off and back on. The stored surface decays even while hidden. Change **Water memory** to retime the residue. **Particles** controls both the water lights and the delayed rim reply to a hand-played note.
 
-- **Draw sound history.** A fresh 112 × 112 circular field advances at 60 steps per second. Pressure propagates through neighboring cells. The passing front deposits wetness and a second, slower field. The slow field drifts tangentially, spreads slightly, and decays with the selected half-life.
-- **Tune audio-reactive motion.** A 2048-sample FFT reads three bands from the playing recording. The original score has calibrated ranges. Local tracks use adapting ranges with a minimum span. Low attacks launch wide crests, sustained mids draw a narrower wet brush, and high attacks touch the outer water. The manual glass note has a known position and excites the water once.
-- **Compose visual call-and-response.** Each measured or played attack stores its time, direction and strength. Its rim reply begins 0.46 simulation seconds later. Individual particles travel along an arc and lift away from the plane. The light they cast on the vessel fades with them.
-- **Design visual instrument controls.** Surface selection and the two visibility switches retain the playing passage and its history. Seeking or selecting a recording clears the field. Pausing stops new soundtrack deposits while the existing water settles. Muting the output keeps the visual performance running.
+Switching a visual voice stops new contributions from that part. Existing water is allowed to settle. Seeking and switching sound source clear the two fields. Mute changes the sound output only.
 
-## Material lineage
+## How the image remembers
 
-The TouchDesigner brush experiment retains 0.975 of the previous frame, blurs it with a size-3 Gaussian filter, and adds an edge pass. In this vessel, the stored trace takes its own time and feeds the liquid's surface slope and refraction. A finite circular boundary replaces the tiled patch. The UI control sets the decay half-life in seconds. The redistribution of a mark across neighboring cells also affects its local brightness. [Brush study](https://app.notion.com/p/2821f16ba96280dc9d8acd6df4e173b4) · [Painting with Feedback](https://app.notion.com/p/26e1f16ba96280649356cb3a05399e59) · [PBR and feedback](https://app.notion.com/p/2781f16ba9628063948dc9309e72f2a9) · [Audio Geology · Going Deeper](https://app.notion.com/p/4111f16ba962811a9f0bea37fcfab3d3)
+The three inlays are projected film stills. The live water moves geometry, bends sampling coordinates, changes the local reflection and transports light. The circular modes are an artistic model of cymatics. They do not predict the measured resonant frequencies of a particular bowl.
 
-The Krea films supplied the resting surface detail. A quiet frame from each was projected onto a circular material map. The live water refracts that inlay and the sparks illuminate the surrounding lip. The bowl, water solver, instrument controls and original audio were built for this study. [Memory Basin 1](https://app-uploads.krea.ai/public/29404954-f518-49e8-bae1-fd2d737d02d8-video.mp4) · [Memory Basin 2](https://app-uploads.krea.ai/public/dcd47bc6-ed29-43c9-ac9b-c5b63b1e47d4-video.mp4) · [Bell Vault](https://app-uploads.krea.ai/public/282e1007-f795-4f9b-992d-720d3dcf8d50-video.mp4)
+| Voice | Measured or estimated input | Material operation |
+| --- | --- | --- |
+| Sub-bass | Bass stem, 28–120 Hz | Filter with 210 ms attack and 480 ms release to lift a broad dome |
+| Kick | Prominent 35–130 Hz peaks in drums | Deposit one balanced impulse at the center of the original pressure solver |
+| Pad | Smoothed energy of other instruments and keys | Lower roughness where the wet glaze collects |
+| Melody | Dominant partial and signed waveform of keys | Blend order 3, 5 and 7 circular modes and pull a luminous elevation window over the relief |
+| Arpeggio | Positive spectral change above 460 Hz in keys | Advect residue and carry image coordinates along the gradient tangent |
+| Hi-hats | Bright drum transients above 5.6 kHz | Perturb the normal with fine features already present in the image |
+| Release | Difference between a slow peak follower and receding harmonic energy | Extend feedback retention during the release |
 
-## Repeat the comparison
+The four source parts are bass, drums, keys and other. Several rows are musical interpretations of those signals. There is no isolated reverb bus or note transcription. Nocturne and local files use live Web Audio spectrum and waveform estimates from the mix.
 
-1. Pause the recording. Use Tidal Glass, 2.8 seconds of water memory, and both switches on. Strike a note. Listen for the attack, watch the crest move out, then follow the short answering arc around the rim.
-2. Switch **Afterimage** off and back on during the tail to see the contribution from stored material. Repeat with **Rim sparks** switched off to isolate the water. The comparison controls affect what is drawn and preserve the underlying performance.
-3. Play the original score from its start. Compare the opening low D with the higher glass answer near 1.28 seconds. Change material in place, or listen across the quieter passage around 17 seconds.
-4. Run the tests above. A centered test impulse reaches about 0.28 basin radii at half a second and 0.55 at one second. Rendering at 30, 60 and 120 frames per second produces identical encoded fields in this controlled test. Three uneven hits give three differently spaced crests. The old field remains measurable eight seconds after one strike. The three fixed-gain diagrams in **Field notes** show samples from this solver.
+- **Score.** `dist/assets/bell-iii.bin` is 7,200 rows at 60 Hz. Each row has eight unsigned bytes for bass, kick, pad, key energy, pitch, flux, high drum attacks and release, followed by 32 signed-cycle samples stored as offset bytes. The player reads the recording clock, interpolates continuous values and consumes each onset once. No assumed tempo or free-running beat clock drives the sculpture.
+- **Pressure.** `field.mjs` preserves the 112 × 112 water solver and manual strikes. Notes still answer at the rim after 460 ms.
+- **Paint.** `ink.mjs` aligns cycles, filters them across neighbouring samples and time, and projects them onto a 144 × 144 disk. R stores current height, G the fresh contour, B older signed relief and A wet glaze. Each step backtraces the current and mixes 9% of a three-by-three Gaussian into history before decay and deposit. The half-life control sets the base retention. Diffusion, current and musical release change the local result.
+- **Light.** `threads.mjs` places 1,250 stable particle sites in the water. Pressure and ink gradients attract and turn them. Their speed blends the material's accent toward gold. A broad, short reflection and a bright core share the same position. This is a local optical approximation. The Canvas fallback projects the same simulation using a simpler lighting calculation.
+- **Film references.** [Memory Basin 1](https://app-uploads.krea.ai/public/29404954-f518-49e8-bae1-fd2d737d02d8-video.mp4) · [Memory Basin 2](https://app-uploads.krea.ai/public/dcd47bc6-ed29-43c9-ac9b-c5b63b1e47d4-video.mp4) · [Bell Vault](https://app-uploads.krea.ai/public/282e1007-f795-4f9b-992d-720d3dcf8d50-video.mp4)
 
-The next reusable instruction is to provide a comparison that hides just the stored trace while its decay continues. That makes it possible to ask what the material remembers during the *same* note. The playhead, framing, present wave and particle timing stay available as controls for the comparison.
+## Verify or rebuild
+
+```sh
+node --test tests/*.test.mjs
+```
+
+The tests cover pressure propagation, decay, silence, phase alignment, equal-level waveform changes, pitch, replay, switches, particle contact and the presence and absence of recorded attacks. The preview plates are offscreen OpenGL ES captures of the study's geometry and shaders. The clip runs 0:38–0:44 followed by two seconds of settling. The comparison sheet shows rest, three instants from the same phrase, then two seconds after pausing at 0:41.
+
+The precomputed analysis and playback mix are included. To regenerate the analysis, use Python with NumPy, SciPy and FFmpeg and the aligned 120-second exports named `bell-bass.flac`, `bell-drums.flac`, `bell-keys.flac` and `bell-other.flac`. The original stem recordings are kept separately.
+
+```sh
+python tools/score.py --stems /path/to/exports
+```
+
+Bell Vault III is a Pixel Rhythms Labs study made with Daydream. The source films were made with Krea. Three.js and font notices are included with the respective assets.
