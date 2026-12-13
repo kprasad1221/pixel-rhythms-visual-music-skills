@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1012">
+  <meta name="description" content="Play the Memory Basin, a New Atlantis sound sculpture from Pixel Rhythms Labs. Strike the liquid, listen, and watch the surface remember.">
+  <title>Memory Basin · Pixel Rhythms Labs</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/instrument-serif-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./assets/instrument-serif-italic.woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/glass-inlay.webp">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 36 36"><g fill="none" stroke="currentColor" stroke-width="1.3"><ellipse cx="18" cy="18" rx="15" ry="6.4" transform="rotate(-20 18 18)"/><ellipse cx="18" cy="18" rx="15" ry="6.4" transform="rotate(22 18 18)"/><ellipse cx="18" cy="18" rx="6.4" ry="15" transform="rotate(3 18 18)"/></g><circle cx="18" cy="18" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4.5 12 7.5-12 7.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-strike" viewBox="0 0 24 24"><path d="M12 2v6m-7-3 3 4m11-4-3 4M12 10v4"/><ellipse cx="12" cy="16" rx="8.5" ry="3.3"/><path d="M6 20c3.4 1.8 8.6 1.8 12 0"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="m7 3 11 10-6 .8-3.2 5.2z"/><path d="M4 19c1 1.5 3 2.4 5.5 2.6m5.5-4.1c3.3.5 5 1.5 4.2 2.5"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1a5.5 5.5 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V6l10-2v11M9 9l10-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="16" cy="16" rx="3" ry="2.3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3.4-1.1 6-.7 9 1.4 3-2.1 5.6-2.5 9-1.4v13c-3.4-1.1-6-.7-9 1.4-3-2.1-5.6-2.5-9-1.4zM12 7v12"/></symbol>
+  </svg>
+  <div class="page">
+    <header class="masthead">
+      <a class="brand" href="#instrument" aria-label="Pixel Rhythms Labs, instrument"><svg class="brand-mark"><use href="#i-mark"/></svg><span>Pixel Rhythms <span class="labs">Labs</span></span></a>
+      <nav aria-label="Main navigation">
+        <a class="current" href="#instrument"><i aria-hidden="true"></i>Instrument</a>
+        <button class="nav-notes" id="show-notes" type="button">Field notes</button>
+        <span class="nav-rule" aria-hidden="true"></span>
+        <button class="icon-button" id="enter-focus" type="button" aria-label="Enter focus view" title="Focus view"><svg><use href="#i-focus"/></svg></button>
+      </nav>
+    </header>
+    <main id="instrument">
+      <section class="performance" aria-labelledby="title">
+        <div class="introduction">
+          <div class="heading">
+            <p class="collection"><span aria-hidden="true"></span>New Atlantis Collection</p>
+            <h1 id="title">Memory <em>Basin</em></h1>
+            <p class="lede">A liquid instrument that remembers sound.<br class="wide-break"> Strike the water and watch a note leave its shape behind.</p>
+          </div>
+          <div class="action-area">
+            <div class="hero-actions">
+              <button class="primary play-action" id="play" type="button"><svg><use href="#i-play"/></svg><span>Play soundscape</span></button>
+              <button class="strike-action" id="strike" type="button"><svg><use href="#i-strike"/></svg><span>Strike a note</span></button>
+            </div>
+            <p class="message" id="message" role="status"></p>
+          </div>
+        </div>
+        <figure class="exhibit">
+          <div class="atmosphere" aria-hidden="true"></div>
+          <div id="surface" role="group" aria-label="Playable basin surface. Touch or drag to sound the water. The Strike a note button also plays the basin.">
+            <img class="poster" src="./assets/tidal-glass.webp" alt="" aria-hidden="true">
+          </div>
+          <figcaption><span class="cue-rule"></span><svg><use href="#i-touch"/></svg>Touch or drag the water<span class="cue-rule"></span></figcaption>
+        </figure>
+        <div class="focus-toolbar" hidden>
+          <button class="subtle-button" id="exit-focus" type="button"><svg><use href="#i-exit"/></svg>Return to instrument</button>
+          <button class="icon-button play-action" id="focus-play" type="button" aria-label="Play soundscape"><svg><use href="#i-play"/></svg></button>
+          <button class="icon-button" id="focus-strike" type="button" aria-label="Strike a note"><svg><use href="#i-strike"/></svg></button>
+        </div>
+      </section>
+      <section class="console" aria-label="Basin controls">
+        <div class="material-block">
+          <h2 class="section-label" id="materials-label">Surface studies</h2>
+          <div class="swatches" role="group" aria-labelledby="materials-label">
+            <button type="button" class="swatch" data-look="0" aria-pressed="true"><span class="swatch-image"><img src="./assets/tidal-glass.webp" alt=""><span class="selection"><svg><use href="#i-check"/></svg></span></span><span>Tidal Glass</span></button>
+            <button type="button" class="swatch" data-look="1" aria-pressed="false"><span class="swatch-image"><img src="./assets/pearl-bloom.webp" alt=""><span class="selection"><svg><use href="#i-check"/></svg></span></span><span>Nacre Bloom</span></button>
+            <button type="button" class="swatch" data-look="2" aria-pressed="false"><span class="swatch-image"><img src="./assets/bell-metal.webp" alt=""><span class="selection"><svg><use href="#i-check"/></svg></span></span><span>Bell Vault</span></button>
+          </div>
+        </div>
+        <div class="resonance-block">
+          <h2 class="section-label">Resonance</h2>
+          <div class="control-line"><label for="memory">Water memory</label><output id="memory-value" for="memory">2.8 s</output></div>
+          <input class="range" id="memory" type="range" min="0.4" max="7" step="0.1" value="2.8" aria-label="Water memory half-life">
+          <div class="switches">
+            <button type="button" role="switch" aria-checked="true" class="switch" id="afterimage"><i aria-hidden="true"></i>Afterimage</button>
+            <button type="button" role="switch" aria-checked="true" class="switch" id="sparks"><i aria-hidden="true"></i>Rim sparks</button>
+          </div>
+        </div>
+        <div class="sound-block">
+          <div class="source-heading"><h2 class="section-label"><label for="source">Sound source</label></h2><button type="button" class="mute" id="mute" aria-label="Mute sound" aria-pressed="false" title="Mute sound"><svg><use href="#i-sound"/></svg></button></div>
+          <div class="select-shell"><svg><use href="#i-note"/></svg><select id="source"><option value="score">Basin Nocturne</option><option value="load">Open audio file…</option></select><svg class="chevron"><use href="#i-down"/></svg></div>
+          <input id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus,.webm" hidden>
+          <div class="timeline"><span id="current">0:00</span><input id="seek" class="range seek" type="range" min="0" max="36" step="0.05" value="0" aria-label="Audio position"><span id="duration">0:36</span></div>
+          <audio id="player" preload="auto" loop playsinline></audio>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="notes" aria-labelledby="notes-title">
+    <article class="notes-inner">
+      <div class="notes-top"><span class="collection"><span aria-hidden="true"></span>New Atlantis Collection</span><button id="close-notes" class="icon-button" type="button" aria-label="Close field notes"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="notes-title">Field <em>notes</em></h2>
+      <p class="notes-lede">One note can leave three different kinds of motion in the basin.</p>
+      <h3>Listen to a single strike</h3>
+      <p>Pause the soundscape, choose Tidal Glass and strike a note. Follow the crest across the water. A cluster of sparks answers at the lip 0.46 seconds later. The crest leaves a quieter mark that keeps drifting after the sparks die.</p>
+      <figure class="pulse-study">
+        <div class="pulse-frames">
+          <div><img src="./assets/impulse-05.webp" width="240" height="240" loading="lazy" alt="A small bright wave ring around a central deposit."><span>0.50 s</span></div>
+          <div><img src="./assets/impulse-10.webp" width="240" height="240" loading="lazy" alt="The ring is about halfway to the rim."><span>1.00 s</span></div>
+          <div><img src="./assets/impulse-30.webp" width="240" height="240" loading="lazy" alt="A quieter amber trace survives after the first outward crest."><span>3.00 s</span></div>
+        </div>
+        <figcaption>One centered test strike. <span class="water-key">Sea glass</span> shows water motion and wetness. <span class="trace-key">Amber</span> shows the stored trace.</figcaption>
+      </figure>
+      <h3>Compare the same moment</h3>
+      <p>Switch <b>Afterimage</b> off and back on as a trace fades. This reveals the slow layer without clearing it. <b>Water memory</b> sets its decay half-life. <b>Rim sparks</b> isolates the particle reply. Changing surfaces preserves the sound, the water and the camera.</p>
+      <h3>How the sound enters the water</h3>
+      <p>Low-frequency attacks push a broad wave. Midrange energy draws a narrower wet stroke. Bright attacks excite the outer water and its particle voice. The sketch measures the playing audio, including a recording opened from your device. In the original score, listen for the deep note at the opening and the high glass reply around 1.3 seconds.</p>
+      <h3>From the studio</h3>
+      <p>The three surface inlays come from stills of the New Atlantis films. Live geometry, a two-buffer water field and particles perform over them. A lesson from the TouchDesigner brush studies carries over here. Give the passing wave and the accumulated surface separate lifetimes, then let the slope of the older mark bend the light.</p>
+      <div class="notes-links">
+        <a href="https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/tree/6e885c535bffda288d8725192208dbc6fa250f09/skills" target="_blank" rel="noopener">Visual music skills</a>
+        <a href="https://app.notion.com/p/2821f16ba96280dc9d8acd6df4e173b4" target="_blank" rel="noopener">Feedback brush study</a>
+        <a href="https://app.notion.com/p/4111f16ba962811a9f0bea37fcfab3d3" target="_blank" rel="noopener">Audio Geology field study</a>
+      </div>
+    </article>
+  </dialog>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
