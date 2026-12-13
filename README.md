@@ -17,6 +17,9 @@ How do you make one part of a world answer another in time with music? These are
 | Show where sound has been through terrain, ripples, or trails | [Draw sound history](skills/draw-sound-history/SKILL.md) |
 | Give a water tap a pitched sound and a lingering wet trace | [Play water memory](skills/play-water-memory/SKILL.md) |
 | Make a complex visual instrument inviting to play | [Design visual instrument controls](skills/design-visual-instrument-controls/SKILL.md) |
+| Decide which ridges survive a change in kernel order | [Shape heightfield operators](skills/shape-heightfield-operators/SKILL.md) |
+| Move a reflection or pigment without displacing the mesh | [Perform surface materials](skills/perform-surface-materials/SKILL.md) |
+| Give a strike a spatial trace, a direction and a half-life | [Compose field memory](skills/compose-field-memory/SKILL.md) |
 
 ## Try the eight-second duet
 
@@ -27,6 +30,12 @@ python -m http.server 8000
 ```
 
 Open [Reed Duet on localhost](http://localhost:8000/skills/compose-visual-call-and-response/examples/reed-duet/). Press **Play**. A bank of reeds bends from left to right. Gold seeds lift in the opposite direction one beat later. Switch between **Every reply** and **Leave a rest** during bar two. The soundtrack keeps playing so you can judge what the missing visual answer does to the next entrance. Drag the playhead to compare a single instant. The demo synthesizes its own music and runs locally with no downloads after cloning.
+
+## Play one vein three ways
+
+Open [Performing the Heightfield](https://github.com/kprasad1221/audio-geology-3js/tree/study-04-performing-the-heightfield) and keep one camera on a saddle. In **Rocky Mountain**, sweep the black level until the two sides part. Keep that selection. Bring rise and glow to zero and try a wet finish. Then set excitation to zero in Manual, raise Trace mix, clear, and press Strike once. Follow the mark for one second.
+
+The first exercise changes **which pixels survive**, the second changes **what the pixels do to light**, and the third changes **what the next frame inherits**. [See the measured comparisons and recording score.](https://github.com/kprasad1221/audio-geology-3js/blob/study-04-performing-the-heightfield/docs/terrain/performing-the-heightfield.md)
 
 ## Bring a skill into your project
 
