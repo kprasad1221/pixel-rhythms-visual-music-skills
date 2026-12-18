@@ -17,6 +17,21 @@ How do you make one part of a world answer another in time with music? These are
 | Show where sound has been through terrain, ripples, or trails | [Draw sound history](skills/draw-sound-history/SKILL.md) |
 | Give a water tap a pitched sound and a lingering wet trace | [Play water memory](skills/play-water-memory/SKILL.md) |
 | Make a complex visual instrument inviting to play | [Design visual instrument controls](skills/design-visual-instrument-controls/SKILL.md) |
+| Send sparks down an arch or braid light between two anchors | [Choreograph particle routes](skills/choreograph-particle-routes/SKILL.md) |
+| Let each earned color keep answering when the music changes | [Orchestrate earned light](skills/orchestrate-earned-light/SKILL.md) |
+| Unlock another piece by playing and bring it in on a bar line | [Cue music by touch](skills/cue-music-by-touch/SKILL.md) |
+| Tune a bell, reed or water drop to the chord under the hand | [Voice musical touches](skills/voice-musical-touches/SKILL.md) |
+| Keep controls, labels and touch targets attached to moving objects | [Anchor playable controls](skills/anchor-playable-controls/SKILL.md) |
+
+## Play Star Loom
+
+[![A brass sun threaded with four colored orbits in the last movement of Star Loom](examples/star-loom/orbit.jpg)](examples/star-loom/)
+
+[**Download Star-Loom.html**](https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/raw/refs/heads/main/examples/star-loom/Star-Loom.html) · [Workshop and source](examples/star-loom/) · [Checks](tests/star-loom.test.mjs)
+
+Open the saved HTML file in a browser. Touch **Glass** first, or press **F**. Let go. Listen for the high note, then follow the violet light onto the outer orbit. Play the other three stars. At the next bar the small rings clear and the colored dial stays lit. Switch **Keep light** off and on to compare the same music with and without those traces.
+
+Star Loom brings five techniques from *Memory Basin XII* into a different instrument. Its three passages and four touch sounds are synthesized locally. It needs no server, recordings, account or installation. The [earlier public Memory Basin rehearsal](https://github.com/kprasad1221/memory-basin-3js/tree/6f6a51def0bdca30c3afbaf0b184b6580af1efde/memory-basin) documents the court that led to this study.
 
 ## Try the eight-second duet
 
@@ -36,7 +51,7 @@ Open [Reed Duet on localhost](http://localhost:8000/skills/compose-visual-call-a
 
 ## Share a variation
 
-If you take a study somewhere new, [open an issue](https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/issues) with a clip or playable link. What did you keep, what did you change, and where in the passage can someone see or hear the difference? A pull request with a reusable technique and a small example is welcome.
+If you take a study somewhere new, [open an issue](https://github.com/kprasad1221/pixel-rhythms-visual-music-skills/issues) with a clip or playable link. What did you keep, what did you change, and where in the passage can someone see or hear the difference? A pull request with a reusable technique and a small example is welcome. See [how to contribute a study](CONTRIBUTING.md).
 
 ## Credits and reuse
 

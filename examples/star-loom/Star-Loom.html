@@ -1,0 +1,1134 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 kprasad1221
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060e20">
+<title>Star Loom · Pixel Rhythms Labs</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f4d69a;--ivory:#fff4da;--soft:#bdc7df;--rule:#98876b7d;--edge:clamp(18px,4vw,76px)}
+body{margin:0;background:#030817;color:var(--ivory);font-family:system-ui,sans-serif;overflow-x:hidden}
+main{position:relative;height:100vh;height:100dvh;min-height:560px;isolation:isolate;overflow:hidden}
+button{font:inherit;cursor:pointer;touch-action:manipulation;background:none;color:inherit;border:none;padding:0}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--ivory);outline-offset:5px;border-radius:4px}
+svg{vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round;flex:none}
+canvas,#instrument{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#instrument{pointer-events:none;z-index:1}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:var(--edge);right:var(--edge);z-index:2}
+header{top:clamp(17px,4.6vh,54px);align-items:flex-start;pointer-events:none}
+h1{font:normal clamp(44px,5.25vw,96px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.058em;margin:12px 0;text-shadow:0 3px 18px #030817}
+h1 i{font-weight:400;color:var(--gold)}
+.maker,.micro,.name{text-transform:uppercase;letter-spacing:.2em;font-weight:560;font-size:10px}
+.maker{display:flex;gap:10px;align-items:center;color:var(--gold)}
+nav{display:flex;gap:24px;align-items:center;pointer-events:auto}
+nav button,#memory{display:flex;align-items:center;gap:8px;font-size:13px;min-height:44px}
+nav button:hover,#memory:hover{color:white}
+nav button svg,#memory svg{width:19px;height:19px;color:var(--gold)}
+#hold:disabled{opacity:.55}
+
+.pad{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border-radius:50%;color:var(--ink);line-height:1;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pad:focus-visible{border-radius:50%;outline-color:var(--ink)}
+.glass{position:absolute;inset:10%;border:1px solid #efcd8e;border-radius:50%;
+box-shadow:inset 0 0 3px #fff5dd,inset 0 0 13px currentColor,0 0 0 2px #17141c,0 0 0 3px #907b5b,0 0 34px -7px currentColor;
+background:radial-gradient(ellipse at 43% 13%,#fff6 1%,transparent 45%),radial-gradient(circle at 50% 117%,currentColor,transparent 54%),#061227;
+display:grid;place-items:center;transition:transform .2s,box-shadow .25s}
+.glass svg{width:64%;height:64%;stroke-width:1.5;filter:drop-shadow(0 0 4px currentColor)}
+.pad:hover .glass,.pad:focus-visible .glass{transform:scale(1.08)}
+.pad:active .glass{transform:scale(.94)}
+.pad[data-done="true"] .glass{color:var(--ivory);box-shadow:inset 0 0 28px 5px var(--ink),0 0 0 2px #17141c,0 0 0 3px var(--gold),0 0 40px -2px var(--ink)}
+.name{position:absolute;white-space:nowrap;top:calc(100% + 11px);left:50%;transform:translateX(-50%);color:var(--ivory);font-size:11px;letter-spacing:.16em;text-shadow:0 1px 5px #000}
+.name b{font:500 10px system-ui;display:inline-block;letter-spacing:0;margin-right:7px;color:var(--ink);border:1px solid #8b94bc70;border-radius:4px;width:19px;padding:2px 0}
+#prompt{margin:0;position:absolute;left:5%;right:5%;bottom:clamp(93px,14.4vh,168px);text-align:center;color:var(--ivory);font:italic clamp(18px,1.7vw,29px)/1.25 Georgia,serif;text-shadow:0 0 8px #030817}
+#prompt::before,#prompt::after{content:'✦';display:inline-block;font:12px Georgia;color:var(--gold);margin:0 16px;vertical-align:middle}
+footer{gap:26px;bottom:0;border-top:1px solid var(--rule);height:clamp(70px,10.5vh,130px)}
+#movements{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,38px)}
+.song{display:flex;align-items:center;gap:9px;font-size:14px;color:#adafc1;min-height:44px;position:relative}
+.song span{font:italic 17px Georgia;color:inherit}
+.song[aria-current=true]{color:var(--gold)}
+.song[aria-current=true]::after{content:"";position:absolute;height:1px;left:0;right:0;bottom:4px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.song:enabled:hover{color:#fff}
+#memory{color:var(--soft);justify-content:flex-end}
+#memory[aria-pressed=false] svg{color:var(--soft);opacity:.45}
+.micro{color:var(--gold);font-size:11px;white-space:nowrap}
+#meter{display:flex;align-items:center;gap:12px}
+#pulse{display:flex;align-items:center;height:18px;gap:4px}
+#pulse i{width:2px;background:var(--gold);height:4px;opacity:.55;border-radius:1px}
+#pulse i.on{opacity:1;height:14px}
+@media(max-width:900px){.song{font-size:12px}.micro{font-size:10px}footer{gap:8px}#meter{gap:7px}nav{gap:16px}.name{font-size:10px}}
+@media(max-width:730px){
+  .maker{font-size:8px;letter-spacing:.16em;gap:6px}.maker svg{width:20px;height:20px}
+  h1{font-size:clamp(38px,9.6vw,54px);margin-top:8px}
+  nav{gap:6px}nav button{flex-direction:column;gap:5px;font-size:10px;min-width:44px}
+  footer{height:90px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:44px 38px;gap:0}
+  #movements{grid-column:1/-1;grid-row:1;justify-content:space-between;gap:6px}
+  #meter{grid-row:2}#memory{grid-row:2;font-size:11px}#memory svg{width:16px}
+  .song{gap:4px;font-size:clamp(10px,2.65vw,13px)}.song span{font-size:14px}
+  .name{font-size:9px;letter-spacing:.12em}.name b{display:block;margin:0 auto 6px;width:16px;font-size:9px}
+  #prompt{bottom:calc(100px + 1vh);font-size:clamp(16px,4.2vw,22px);left:2%;right:2%}
+  #prompt::before,#prompt::after{margin:0 8px;font-size:9px}
+}
+@media(max-height:640px){header{top:14px}h1{font-size:38px}.name b{display:none}.name{top:calc(100% + 6px)}}
+@media(prefers-reduced-motion:reduce){.glass{transition:none}.pad:hover .glass,.pad:active .glass{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <canvas aria-hidden="true"></canvas>
+  <header>
+    <div>
+      <div class="maker"><svg width="25" height="25" viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="15" ry="6"/><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-60 16 16)"/><circle cx="16" cy="16" r="1.7" fill="currentColor"/></svg>Pixel Rhythms Labs</div>
+      <h1>Star <i>Loom</i></h1>
+    </div>
+    <nav aria-label="Playback">
+      <button id="hold" disabled><svg viewBox="0 0 24 24"><path d="M7 5V19M17 5V19" stroke-width="3"/></svg><span>Pause</span></button>
+      <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8.1 8.1 0 1 1 1.8 7M4 4v6h6"/></svg>Restart</button>
+    </nav>
+  </header>
+  <div id="instrument" role="group" aria-label="Four stars, play with A S D F"></div>
+  <p id="prompt" role="status">Play all four stars in any order</p>
+  <footer>
+    <div id="meter"><div id="pulse" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="micro">108 BPM</span></div>
+    <div id="movements" role="group" aria-label="Replay an unlocked movement"></div>
+    <button id="memory" aria-pressed="true" title="Compare the same music with or without the collected light">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 1v3M1 12h3m5 7-2 2m10-2 2 2M12 20v3M20 12h3M5 5l1 1m12 0 1-1"/></svg>
+      <span>Keep light on</span>
+    </button>
+  </footer>
+</main>
+<script type="module">
+const part0=(()=>{
+// Pixel Rhythms Labs • choose a destination with a gesture, then let audio time own the cut.
+function nextBarAt(now, origin, bar, lead=.1) {
+  if (![now,origin,bar,lead].every(Number.isFinite) || bar<=0 || lead<0) throw RangeError('bar grid')
+  return origin + Math.ceil((now + lead - origin)/bar)*bar
+}
+
+// One stage per target count, followed by free play. Only live input calls hit().
+class CueGate {
+  constructor({pads=4, needs=[1,2], run=0, gap=1.2}={}) {
+    if (!Number.isInteger(pads) || pads<1 || !needs.length || !needs.every(n=>Number.isInteger(n)&&n>0) ||
+        !Number.isInteger(run) || run<0 || !Number.isFinite(gap) || gap<=0) throw RangeError('score')
+    this.pads=pads
+    this.needs=needs.slice()
+    this.run=run
+    this.gap=gap
+    this.reset()
+  }
+  reset() {
+    this.earned=Array(this.pads).fill(0)
+    this.enter(0)
+  }
+  enter(stage) {
+    if (!Number.isInteger(stage) || stage<0 || stage>this.needs.length) throw RangeError('stage')
+    this.stage=stage
+    this.counts=Array(this.pads).fill(0)
+    this.pending=null
+    this.streak=0
+    this.last=-Infinity
+  }
+  get need(){ return this.needs[this.stage] || 0 }
+  get closing(){ return this.run>0 && this.stage===this.needs.length-1 && this.counts.every(n=>n===this.need) }
+  expire(t){
+    if (this.pending===null && t-this.last>this.gap) this.streak=0
+    return this.streak
+  }
+  hit(i,t) {
+    if (!Number.isInteger(i) || i<0 || i>=this.pads || !Number.isFinite(t) || t<this.last) throw RangeError('hit')
+    this.expire(t)
+    this.last=t
+    let sealed=false, request=null
+    if (this.pending===null && this.need) {
+      if (this.closing) this.streak++
+      else if (this.counts[i]<this.need && ++this.counts[i]===this.need) {
+        this.earned[i]++
+        sealed=true
+      }
+      if (this.counts.every(n=>n===this.need) && (!this.closing || this.streak>=this.run)) {
+        request=this.pending=this.stage+1
+      }
+    }
+    return {pad:i, sealed, tier:this.earned[i], request}
+  }
+  // Commit only at the audible boundary. A rejected load can be retried while pending.
+  arrive(stage){
+    if (this.pending===null || stage!==this.pending) return false
+    this.enter(stage)
+    return true
+  }
+}
+
+// A clip is {buffer, bars, entryBar?, level?, ...}. Run at one shared BPM.
+// Suspend/resume a dedicated audio context to freeze both sound and transport.
+class BarDeck {
+  constructor(context, output, bpm, beatsPerBar=4) {
+    if (!(Number.isFinite(bpm) && bpm>0 && Number.isInteger(beatsPerBar) && beatsPerBar>0)) throw RangeError('meter')
+    this.context=context
+    this.output=output
+    this.beat=60/bpm
+    this.bar=this.beat*beatsPerBar
+    this.live=this.next=this.loading=null
+    this.version=0
+    this.nodes=new Set()
+  }
+  async cue(id,load) {
+    if (id==null || this.next || this.loading!==null) return false
+    const ticket=++this.version
+    this.loading=id
+    try {
+      const clip=await load(id)
+      if (ticket!==this.version) return false
+      const {buffer,bars,entryBar=0,level=.7}=clip
+      const duration=bars*this.bar
+      if (!Number.isInteger(bars) || bars<1 || !Number.isInteger(entryBar) || entryBar<0 || entryBar>=bars ||
+          !(Number.isFinite(level) && level>=0) || !buffer || !(buffer.duration+1e-6>=duration))
+        throw RangeError('check clip, duration and entry bar')
+      const ctx=this.context, now=ctx.currentTime, old=this.live
+      const when=old ? nextBarAt(now,old.zero,this.bar) : now+.014
+      const src=ctx.createBufferSource(), amp=ctx.createGain(), offset=entryBar*this.bar
+      src.buffer=buffer
+      src.loop=true
+      src.loopStart=0
+      src.loopEnd=duration
+      src.connect(amp).connect(this.output)
+      amp.gain.setValueAtTime(0,when)
+      amp.gain.linearRampToValueAtTime(level,when+.016)
+      const node={id,clip,src,amp,when,zero:when-offset,duration,level}
+      src.onended=()=>{this.nodes.delete(node); src.disconnect(); amp.disconnect()}
+      src.start(when,offset)
+      this.nodes.add(node)
+      this.next=node
+      if (old) {
+        const g=old.amp.gain
+        g.setValueAtTime(old.level,when-.078)
+        g.linearRampToValueAtTime(.32*old.level,when)
+        g.linearRampToValueAtTime(0,when+.098)
+        old.src.stop(when+.105)
+      }
+      return true
+    } catch (error) {
+      if (ticket===this.version) throw error
+      return false
+    } finally {
+      if (ticket===this.version) this.loading=null
+    }
+  }
+  // Call sync before processing input as well as before presentation.
+  sync(){
+    if (!this.next || this.context.currentTime<this.next.when) return null
+    this.live=this.next
+    this.next=null
+    return this.live.id
+  }
+  at(t=this.context.currentTime) {
+    const item=this.next && t>=this.next.when ? this.next : this.live
+    if (!item || t<item.when) return null
+    return {id:item.id, clip:item.clip, elapsed:t-item.when, beat:(t-item.when)/this.beat,
+            seconds:(t-item.zero)%item.duration}
+  }
+  reset(){
+    this.version++
+    this.loading=this.next=this.live=null
+    const now=this.context.currentTime
+    for (const {src,amp,when} of this.nodes) {
+      const g=amp.gain
+      const level=now<when ? 0 : g.value
+      g.cancelScheduledValues(now)
+      g.setValueAtTime(level,now)
+      g.linearRampToValueAtTime(0,now+.018)
+      src.stop(now+.024)
+    }
+    this.nodes.clear()
+  }
+}
+
+return {nextBarAt,CueGate,BarDeck}
+})()
+const part1=(()=>{
+// Pixel Rhythms Labs • supply a chart in the incoming clip's own timeline.
+// One MIDI row per bar, one column per pad. Repeat short charts explicitly.
+function voiceAt(chart,seconds,bar,pad,{lookAhead=.045, gap=Infinity, strength=1, echo=false}={}) {
+  if (!Array.isArray(chart) || !chart.length || ![seconds,bar,lookAhead,strength].every(Number.isFinite) ||
+      bar<=0 || seconds<0 || lookAhead<0 || strength<0 || !Number.isInteger(pad) || pad<0) throw RangeError('voicing')
+  const row=Math.floor((seconds+lookAhead)/bar)%chart.length
+  const midi=chart[row]?.[pad]
+  if (!Number.isFinite(midi) || midi<0 || midi>127) throw RangeError('missing MIDI pitch')
+  const gain=.15*Math.min(1.2,strength)*(gap<.14 ? .64 : gap<.26 ? .82 : 1)*(echo ? .29 : 1)
+  return {row,midi,hz:440*2**((midi-69)/12),gain}
+}
+
+// Four distinct exciters over a stable note. The third harmonic dies first.
+// Bake into an AudioBuffer once per timbre and note, or mix into a loop.
+function strikeSamples(hz,voice=0,rate=32000) {
+  if (!Number.isFinite(hz) || hz<=0 || !Number.isInteger(rate) || rate<8000 ||
+      hz>=rate*.45 || !Number.isInteger(voice) || voice<0 || voice>3) throw RangeError('voice')
+  const [attack,body,second,third,air,bend] = [
+    [420,10,.54,.13,.06,-2.1], // droplet
+    [610,15,.09,.49,.33,0],   // hollow reed
+    [910,22,.32,.42,.66,0],   // brushed rim
+    [150,5.9,.59,.04,.02,0]   // glass
+  ][voice]
+  const samples=new Float32Array(Math.ceil(rate*6/body))
+  let seed=314+voice, prev=0, peak=0
+  for (let k=0;k<samples.length;k++) {
+    const t=k/rate, a=t*hz*2*Math.PI+bend*Math.exp(-78*t)
+    const noise=(seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648-1
+    const v=Math.sin(a)*Math.exp(-body*t)
+      + (hz*2<rate*.46 ? second*Math.sin(2*a)*Math.exp(-1.6*body*t) : 0)
+      + (hz*3<rate*.46 ? third*Math.sin(3*a)*Math.exp(-3.1*body*t) : 0)
+      + air*(noise-prev)*Math.exp(-75*t)
+    prev=noise
+    const end=Math.min(1,(samples.length-1-k)/(.028*rate))
+    samples[k]=(1-Math.exp(-t*attack))*v*end**2
+    peak=Math.max(peak,Math.abs(samples[k]))
+  }
+  for (let k=0;k<samples.length;k++) samples[k]*=.86/Math.max(peak,1e-6)
+  return samples
+}
+
+function touchBank(ctx,output,limit=10) {
+  if (!Number.isInteger(limit) || limit<1) throw RangeError('polyphony')
+  const cache=new Map(), live=new Set()
+  function stop(src,t) {
+    const g=src.level.gain
+    g.cancelScheduledValues(t)
+    g.setValueAtTime(src.startAt>t ? 0 : g.value,t)
+    g.linearRampToValueAtTime(0,t+.012)
+    src.stop(t+.015)
+    live.delete(src)
+  }
+  function play(note,voice,at=ctx.currentTime) {
+    const key=voice+'/'+note.hz
+    if (!cache.has(key)) {
+      const data=strikeSamples(note.hz,voice,ctx.sampleRate)
+      const b=ctx.createBuffer(1,data.length,ctx.sampleRate)
+      b.copyToChannel(data,0)
+      if (cache.size>=64) cache.delete(cache.keys().next().value)
+      cache.set(key,b)
+    }
+    const src=ctx.createBufferSource(), level=ctx.createGain()
+    src.buffer=cache.get(key)
+    src.level=level
+    src.startAt=at
+    level.gain.value=note.gain
+    src.connect(level).connect(output)
+    src.onended=()=>{ live.delete(src); src.disconnect(); level.disconnect() }
+    if (live.size>=limit) stop(live.values().next().value,ctx.currentTime)
+    live.add(src)
+    src.start(at)
+  }
+  return {play,reset(){ for(const src of live) stop(src,ctx.currentTime) }}
+}
+
+return {voiceAt,strikeSamples,touchBank}
+})()
+const part2=(()=>{
+// Pixel Rhythms Labs • motion is a sample of transport time, never a frame counter.
+const unit = x => Math.max(0, Math.min(1,x))
+const ease = x => (x=unit(x), x*x*(3-2*x))
+
+class LightScore {
+  constructor({routes, cycle=12, tiers=[0,.34,.51,.66,.82]}) {
+    if (!(Number.isFinite(cycle) && cycle>0) || !routes.length || !routes.every(([start,span]) =>
+        Number.isFinite(start) && start>=0 && Number.isFinite(span) && span>0 && start+span<=cycle) ||
+        tiers.length<2 || tiers[0]!==0 || !tiers.every((x,i)=>Number.isFinite(x) && x<=1 && (!i || x>tiers[i-1])))
+      throw RangeError('light score')
+    this.routes = routes.map(r=>r.slice())
+    this.tiers = tiers.slice()
+    this.cycle = cycle
+    this.reset()
+  }
+  reset() {
+    this.lanes = this.routes.map(()=>({tier:0, previous:0, since:-Infinity, tap:-Infinity}))
+  }
+  // For a recorded performance, rebuild at a seek from time-ordered touches.
+  // Call this on seeks only. Live listening seeks can leave current earns intact.
+  restore(events, seconds) {
+    if (!Number.isFinite(seconds)) throw RangeError('seek')
+    this.reset()
+    for (const event of events) {
+      if (event.seconds>seconds) break
+      this.touch(event.pad,event.seconds,event.tier)
+    }
+  }
+  // Supply an absolute tier. Re-reading a completed target cannot double credit.
+  touch(i, seconds, tier=this.lanes[i]?.tier) {
+    const v=this.lanes[i]
+    if (!v || !Number.isFinite(seconds) || !Number.isInteger(tier) || tier<0) throw RangeError('touch')
+    v.tap=seconds
+    if (tier<=v.tier) return
+    v.previous=this.memory(v,seconds)
+    v.tier=Math.min(tier,this.tiers.length-1)
+    v.since=seconds
+  }
+  memory(v, seconds) {
+    return v.previous + (this.tiers[v.tier]-v.previous)*ease((seconds-v.since)/.68)
+  }
+  // 'seconds' keeps moving across songs. 'beat' may restart on a new downbeat.
+  // parts[] are current normalized levels. The travel schedule is authored.
+  sample({seconds,beat,parts=[],lead=-1,arrival=0,drawback=0,still=false}) {
+    if (![seconds, beat, arrival, drawback].every(Number.isFinite)) throw RangeError('time or mix')
+    const phase=((beat%this.cycle)+this.cycle)%this.cycle
+    const full=unit(arrival)
+    return this.lanes.map((v,i)=>{
+      const memory=still ? this.tiers[v.tier] : this.memory(v,seconds)
+      const [start,span]=this.routes[i], u=(phase-start)/span
+      const front=still || u<0 || u>1 ? -1 : u
+      const weight=Math.max(memory,full,i===lead ? .76 : 0)
+      const energy=Number.isFinite(parts[i]) ? unit(parts[i]) : 0
+      const age=seconds-v.tap
+      const attack=still || age<0 || age>1.12 ? -1 : age/1.12
+      const wave=front<0 ? 0 : Math.sin(Math.PI*front)**2
+      const body=still ? .62*weight : .18*memory+weight*(.105+.46*energy+.36*energy*wave)
+      const tap=attack<0 ? 0 : .73*(1-attack)**2
+      const gain=unit((body+tap)*(still ? 1 : 1-.55*unit(drawback)))
+      return {memory,tier:v.tier,front,attack,gain,energy}
+    })
+  }
+}
+
+return {LightScore}
+})()
+const part3=(()=>{
+// Pixel Rhythms Labs • viewport and anchors share CSS pixels, local to the overlay.
+// Keep targets on the object unless clipping or overlap calls for a stable rail.
+function padLayout(points,width,height,{size=56,gap=8,edge=6}={}) {
+  if (![width,height,size,gap,edge].every(Number.isFinite) || size<44 || gap<0 || edge<0 ||
+      !points.length || width<size+2*edge || height<size+2*edge) throw RangeError('control area')
+  const rim=size/2+edge
+  const clear=points.every((p,i)=>p && p.visible!==false && Number.isFinite(p.x) && Number.isFinite(p.y) &&
+    p.x>=rim && p.y>=rim && p.x<=width-rim && p.y<=height-rim &&
+    points.slice(0,i).every(q=>Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))>=size+gap))
+  if (clear) return {rail:false,items:points.map(({x,y})=>({x,y}))}
+  const cols=Math.min(points.length,Math.floor((width-2*edge+gap)/(size+gap)))
+  const rows=Math.ceil(points.length/cols)
+  if (rows*(size+gap)-gap+edge*2>height) throw RangeError('provide a separate control area')
+  return {rail:true,items:points.map((_,i)=>{
+    const row=Math.floor(i/cols), count=Math.min(cols,points.length-row*cols)
+    return {x:width/2+((i%cols)-(count-1)/2)*(size+gap),y:height-rim-(rows-1-row)*(size+gap)}
+  })}
+}
+
+// Keep one semantic button per anchor, including on low-end renderers.
+// Use the native click path for keyboard / assistive activation and an
+// immediate pointerdown for musical timing. Never bind both to the canvas.
+function bindPads(buttons,keys,onHit,root=document) {
+  const codes=keys.map(k=>k.toLowerCase())
+  if (buttons.length!==keys.length || new Set(codes).size!==codes.length || codes.some(k=>k.length!==1))
+    throw RangeError('pad keys')
+  const life=new AbortController(), opts={signal:life.signal}
+  function press(i) {
+    if (!buttons[i].disabled && !buttons[i].hidden) onHit(i)
+  }
+  buttons.forEach((button,i)=>{
+    button.setAttribute('aria-keyshortcuts',keys[i])
+    button.addEventListener('pointerdown',e=>{
+      if (e.button!==0 || e.defaultPrevented) return
+      press(i)
+    },opts)
+    button.addEventListener('click',e=>{ if (e.detail===0) press(i) },opts)
+    button.addEventListener('keydown',e=>{
+      if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault()
+    },opts)
+  })
+  root.addEventListener('keydown',e=>{
+    if (e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey ||
+        e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,[role="textbox"]')) return
+    const i=codes.indexOf(e.key.toLowerCase())
+    if (i>=0 && !buttons[i].disabled && !buttons[i].hidden) {e.preventDefault();press(i)}
+  },opts)
+  return ()=>life.abort()
+}
+
+return {padLayout,bindPads}
+})()
+const part4=(()=>{
+// Original, sample-free arrangements. The same dry voice buffers make the
+// soundtrack and the level traces; the trace follows sound, even across a loop.
+const {strikeSamples}=part1
+const bpm=108
+const titles=['First light','Glass garden','The convergence']
+const rows = [
+  [62,65,69,74], [58,62,65,74], [60,65,69,72], [60,64,67,72], [57,60,64,72], [62,65,70,77]
+]
+const chords=[[0,1,2,0],[1,2,3,0],[0,5,2,4]]
+const bass=[[38,34,41,38],[34,41,36,38],[38,34,41,33]]
+const hz=m=>440*2**((m-69)/12)
+const T=Math.PI*2
+
+function compose(ctx,id) {
+  const chart=chords[id].map(r=>rows[r]), beat=60/bpm, bars=4, duration=bars*4*beat
+  const rate=21600, n=Math.round(duration*rate)
+  const tracks=Array.from({length:4},()=>new Float32Array(n))
+  const timbres=new Map()
+  function add(part,at,amp,data) {
+    const start=Math.round(at*beat*rate)
+    for (let k=0;k<data.length;k++) tracks[part][(start+k)%n]+=amp*data[k]
+  }
+  function note(part,at,midi,amp,voice=part) {
+    const key=midi*4+voice
+    if (!timbres.has(key)) timbres.set(key,strikeSamples(hz(midi),voice,rate))
+    add(part,at,amp,timbres.get(key))
+  }
+  function swell(part,at,midi,len,amp) {
+    const w=T*hz(midi), a=new Float32Array(Math.round(len*beat*rate))
+    for(let i=0;i<a.length;i++){
+      const t=i/rate
+      a[i]=Math.sin(Math.PI*i/a.length)**1.5*(Math.sin(w*t)+.32*Math.sin(w*t*1.004)+.14*Math.sin(2*w*t+.3))
+    }
+    add(part,at,amp,a)
+  }
+  for(let b=0;b<bars;b++) {
+    const t=b*4, c=chart[b], low=bass[id][b]
+    swell(0,t,low,id===2 ? 2.6 : 4.2,.135)
+    swell(1,t,c[1]-12,3.85,.057)
+    swell(1,t+.23,c[2]-12,4.15,.051)
+    note(0,t,low+12,.26)
+    if (id===0) {
+      note(3,t+.5,c[2],.18)
+      note(2,t+2,c[1],.115)
+      if (b!==1) note(3,t+2.75,c[3],.13)
+    } else if (id===1) {
+      for (const [k,lane] of [0,1,2,3,1,2].entries()) {
+        const at=[0,.75,1.5,2,2.75,3.5][k]
+        note(1,t+at,c[lane],.23-.016*k)
+        if (k<3) note(3,t+at+.375,c[lane],.053)
+      }
+      note(2,t+1.5,c[0],.14)
+      note(2,t+3,c[1],.14)
+      note(3,t+2,c[b%2+2]+12,.102)
+    } else {
+      for (const dt of [1.5,2,3.5]) note(0,t+dt,low+12,.23)
+      for (const dt of [0,.75,1.5,2,2.75,3.5]) note(2,t+dt,c[0]+(dt%1?12:0),dt%1?.084:.19)
+      for(let j=0;j<8;j++) note(1,t+j*.5,c[[0,1,2,1,3,2,1,2][j]],j%2?.116:.164)
+      for(let j=0;j<4;j++) {
+        const pitch=c[[2,3,2,1][(j+b)%4]]+12
+        note(3,t+j+.25,pitch,.116)
+        note(3,t+j+.625,pitch,.041)
+      }
+      swell(3,t,c[3],3.25,.042)
+    }
+  }
+  const buffer=ctx.createBuffer(2,n,rate), frames=640
+  const envelopes=tracks.map((data,i)=>{
+    for (let ch=0;ch<2;ch++) {
+      const audio=buffer.getChannelData(ch), pan=[0,-.36,.33,.08][i]
+      const g=.82*(1+(ch?pan:-pan))
+      for(let j=0;j<n;j++) audio[j]+=data[j]*g
+    }
+    // Look backwards 90 ms from the center of each slice, wrapping into the tail.
+    const rms=new Float32Array(frames)
+    for(let j=0;j<frames;j++) {
+      const end=Math.floor((j+.5)*n/frames)
+      let sum=0
+      for(let k=0;k<1944;k++) sum+=data[(end-k+n)%n]**2
+      rms[j]=Math.sqrt(sum/1944)
+    }
+    const max=Math.max(.0001,...rms)
+    return rms.map(v=>v/max)
+  })
+  return {buffer,bars,chart,level:.8,entryBar:0,levels(seconds){
+    const f=seconds/duration*frames, j=Math.floor(f), k=f-j
+    return envelopes.map(e=>e[j%frames]*(1-k)+e[(j+1)%frames]*k)
+  }}
+}
+
+return {bpm,titles,compose}
+})()
+const part5=(()=>{
+// Pixel Rhythms Labs • distances are fractions of the entire path.
+// Bake once per geometry change. The evaluator can also wrap a Three.js curve.
+function byDistance(curve, segments = 192) {
+  if (!Number.isInteger(segments) || segments < 2) throw RangeError('segments')
+  const points = [], length = new Float64Array(segments + 1)
+  for (let i = 0; i <= segments; i++) {
+    const [x, y, z = 0] = curve(i / segments)
+    if (![x, y, z].every(Number.isFinite)) throw RangeError('path coordinate')
+    if (i) {
+      const p = points[i - 1]
+      length[i] = length[i - 1] + Math.hypot(x - p[0], y - p[1], z - p[2])
+    }
+    points.push([x,y,z])
+  }
+  const total = length[segments]
+  if (!total) throw RangeError('path has no length')
+  return function at(u, out = [0,0,0]) {
+    const s = Math.min(1, Math.max(0, u)) * total
+    let a = 0, b = segments
+    while (b - a > 1) {
+      const m = (a+b) >> 1
+      if (length[m] < s) a = m
+      else b = m
+    }
+    const f = (s - length[a]) / (length[b] - length[a] || 1)
+    for (let k=0; k<3; k++) out[k] = points[a][k] + f * (points[b][k] - points[a][k])
+    return out
+  }
+}
+
+const wrap = n => n - Math.floor(n)
+function salt(n) {
+  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)
+  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296
+}
+
+// Stable identities survive scrubbing and quality changes. Each skirt sample
+// is evaluated at an earlier distance on the same path, never last frame's XY.
+function particleRoute(path, {count=96, seed=1, drift=.09, tails=0, spacing=.012}={}) {
+  if (!Number.isInteger(count) || count < 1 || !Number.isInteger(tails) || tails < 0 ||
+      ![seed, drift, spacing].every(Number.isFinite) || spacing < 0 || drift < 0) throw RangeError('route')
+  const seeds = Float32Array.from({length:count}, (_,i) => salt(i + Math.imul(seed,731)))
+  const p = [0,0,0]
+  return function draw({beat, gain=1, front=-1, attack=-1, reverse=false, stride=1, still=false}, emit) {
+    if (!Number.isInteger(stride) || stride < 1 || ![beat,gain,front,attack].every(Number.isFinite)) throw RangeError('frame')
+    if (gain <= 0) return 0
+    let written = 0
+    for (let i=0; i<count; i+=stride) {
+      const r = seeds[i]
+      const head = wrap((i + .65*r)/count + (still ? 0 : beat*drift))
+      const light = still ? .42 : .12 + .22*r + .74*Math.exp(-75*(head-front)**2)
+                         + .84*Math.exp(-125*(head-attack)**2)
+      for (let k=0; k <= (still ? 0 : tails); k++) {
+        const u = head - spacing*k
+        if (u < 0) break // do not draw a tail at the far end on wrap
+        const alpha = gain * light * Math.sin(Math.PI*u)**.42 * (1-k/(tails+1))**2
+        if (alpha < .002) continue
+        const t = reverse ? 1-u : u
+        path(t,p)
+        emit(p[0],p[1],p[2],alpha,r,t,k,i)
+        written++
+      }
+    }
+    return written
+  }
+}
+
+return {byDistance,particleRoute}
+})()
+const part6=(()=>{
+const {byDistance,particleRoute}=part5
+
+const {PI,sin,cos,abs,pow,min,max}=Math, tau=2*PI
+const metal='#e8c486', chalk='#fff2d1'
+function rng(seed=299) {
+  return ()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
+}
+function ellipse(g,x,y,a,b,tilt,c,opacity,lw=1,lo=0,hi=tau) {
+  g.globalAlpha=opacity
+  g.strokeStyle=c
+  g.lineWidth=lw
+  g.beginPath()
+  g.ellipse(x,y,a,b,tilt,lo,hi)
+  g.stroke()
+}
+function glow(g,x,y,r,c,k){
+  if (k<.001) return
+  const fill=g.createRadialGradient(x,y,0,x,y,r)
+  fill.addColorStop(0,c)
+  fill.addColorStop(.25,c+'64')
+  fill.addColorStop(1,c+'00')
+  g.globalAlpha=min(1,k)
+  g.fillStyle=fill
+  g.fillRect(x-r,y-r,2*r,2*r)
+}
+function ray(g,x,y,rx,ry,c,a) {
+  g.fillStyle=c
+  g.globalAlpha=min(1,a)
+  g.beginPath()
+  g.moveTo(x,y-ry)
+  g.quadraticCurveTo(x+.042*rx,y-.045*ry,x+rx,y)
+  g.quadraticCurveTo(x+.05*rx,y+.045*ry,x,y+ry)
+  g.quadraticCurveTo(x-.05*rx,y+.045*ry,x-rx,y)
+  g.quadraticCurveTo(x-.045*rx,y-.045*ry,x,y-ry)
+  g.fill()
+}
+function dot(g,x,y,r,c,opacity) {
+  g.fillStyle=c
+  g.globalAlpha=min(1,opacity)
+  g.beginPath()
+  g.arc(x,y,r,0,tau)
+  g.fill()
+}
+function thread(g,path,c,k,lw,lo=0,hi=1) {
+  g.strokeStyle=c
+  g.lineWidth=lw
+  g.globalAlpha=k
+  g.beginPath()
+  const out=[]
+  for (let j=0;j<=112;j++) {
+    const [x,y]=path(lo+(hi-lo)*j/112,out)
+    if (j) g.lineTo(x,y)
+    else g.moveTo(x,y)
+  }
+  g.stroke()
+}
+
+function createSky(canvas,tones) {
+  const plate=document.createElement('canvas')
+  const g=canvas.getContext('2d',{alpha:false}), b=plate.getContext('2d')
+  let w,h,cx,cy,r,items,size,compact,routes,orbits,stars,wings
+  function resize(width,height,points,pad) {
+    w=width;h=height;items=points;size=pad
+    compact=w<=730
+    const scale=min(2,devicePixelRatio,2300/max(w,h))
+    canvas.width=plate.width=Math.round(w*scale)
+    canvas.height=plate.height=Math.round(h*scale)
+    for(const ctx of [b,g]) ctx.setTransform(scale,0,0,scale,0,0)
+    cx=w*.5
+    cy=compact ? (96+points[0].y-pad*.57)*.5 : (.055*h+points[0].y)*.5
+    r=min(w*(compact?.295:.194),h*.245,(points[0].y-pad*.57-cy)*.86)
+    r=max(42,r)
+    const rand=rng()
+    const fill=b.createLinearGradient(0,0,0,h)
+    fill.addColorStop(0,'#040817')
+    fill.addColorStop(.48,'#0d1833')
+    fill.addColorStop(1,'#040815')
+    b.fillStyle=fill
+    b.fillRect(0,0,w,h)
+    b.globalCompositeOperation='lighter'
+    // Dust follows two opposing, inclined streams.
+    for(let i=0;i<180;i++) {
+      const t=rand(), s=i%2?1:-1
+      const x=w*t,y=cy+s*((t-.5)*r*1.28+r*(rand()-.5)*.78)
+      glow(b,x,y,(rand()+.15)*r*.75,s>0?'#354bb1':'#317d97',.024+rand()*.056)
+    }
+    glow(b,cx,cy,r*1.65,'#2077bf',.25)
+    stars=[]
+    for(let i=0;i<Math.floor(w*h/158);i++) {
+      const x=rand()*w,y=rand()*h,z=rand()
+      const c=rand()>.72?'#ffdfa9':'#bce4ff'
+      const fade=min(1,max(.08,(h*.86-y)/(h*.26))) * (x<w*.29&&y<h*.23?.36:1)
+      dot(b,x,y,.21+.87*z**9,c,fade*(.13+.73*rand()))
+      if(z>.989) {
+        const a=rand()
+        glow(b,x,y,11+rand()*13,c,fade*.18)
+        stars.push([x,y,fade,1.9+4*a,c])
+      }
+    }
+    // Observatory dial and engraved meridians.
+    const ring=(f,alpha=.35,lw=.7,c=metal)=>ellipse(b,cx,cy,r*f,r*f,0,c,alpha,lw)
+    for(const f of [.33,.347,.48,.68,.86,.881,1,1.023,1.095])ring(f)
+    for(let j=0;j<192;j++){
+      const a=j*tau/192, len=j%12===0?.081:j%4===0?.041:.016
+      const x=cos(a), y=sin(a)
+      b.strokeStyle=metal
+      b.globalAlpha=j%12===0?.96:.51
+      b.lineWidth=j%12===0?1.4:.74
+      b.beginPath();b.moveTo(cx+r*1.02*x,cy+r*1.02*y)
+      b.lineTo(cx+r*(1.02-len)*x,cy+r*(1.02-len)*y)
+      b.stroke()
+      if(j%12===0){
+        const px=cx+r*1.095*x,py=cy+r*1.095*y
+        dot(b,px,py,1.8,chalk,.92)
+        ellipse(b,px,py,4,4,0,metal,.66)
+        if(j%48===0) ray(b,px,py,8,9,chalk,.94)
+      }
+      if(j%2===0) dot(b,cx+r*.915*x,cy+r*.915*y,j%6?.6:1.23,metal,.61)
+    }
+    for(let i=0;i<12;i++) {
+      const angle=tau*i/12
+      ellipse(b,cx+r*.38*cos(angle),cy+r*.38*sin(angle),r*.49,r*.151,angle,metal,.26,.7)
+      ellipse(b,cx+r*.38*cos(angle),cy+r*.38*sin(angle),r*.49,r*.175,angle,'#c5ebff',.18,.56)
+    }
+    for(let j=0;j<4;j++) {
+      const f=.089+j*.032
+      ellipse(b,cx,cy+r*.035,w*.71,r*f,0,metal,.24,.72)
+    }
+    for(const sign of [-1,1]) {
+      const a=sign*.215
+      ellipse(b,cx,cy,max(w*.488,r*1.38),r*.523,a,'#ffdea9',.42,.84)
+      ellipse(b,cx,cy,max(w*.493,r*1.4),r*.539,a,'#7da7c6',.38,.6)
+      for(let k=0;k<135;k++) {
+        const u=k/135*tau
+        const x=max(w*.488,r*1.38)*cos(u),y=r*.523*sin(u)
+        dot(b,cx+x*cos(a)-y*sin(a),cy+x*sin(a)+y*cos(a),k%9?.67:1.64,chalk,.52)
+      }
+    }
+    routes=tones.map((color,i)=>{
+      const side=i<2?-1:1, outside=i===0 || i===3
+      const p=items[i]
+      glow(b,p.x,p.y,pad*1.6,color,.16)
+      const list=[]
+      // Bend each line in depth. Project once, keeping the mount fixed at z=0.
+      for (let k=-4;k<=4;k++) {
+        const path=byDistance(u=>{
+          const v=1-u, fan=sin(PI*u)
+          const end=(outside?.39:.235)*side
+          const x=v**3*(p.x-cx)+3*v*v*u*side*r*(outside?1.52:.24)+
+            3*v*u*u*r*side*(outside?1.71:1.12)+u**3*r*end+
+            .044*k*r*fan*cos(u*tau*1.17+.2*i)
+          const y=v**3*(p.y-cy)+3*v*v*u*r*(outside?1.3:1.15)+
+            3*v*u*u*r*(outside?-1.17:.75)+u**3*r*(outside?-.24:.08)+
+            k*.049*r*fan*sin(u*tau*1.5+i)
+          const z=fan*(.12*sin(u*tau*1.5+i)+k*.014)
+          return [cx+x/(1+z),cy+y/(1+z),r*z]
+        })
+        thread(b,path,color,k===0?.5:.17,k===0?1:.6)
+        list.push(particleRoute(path,{count:outside?100:73,seed:524+i*13+k,drift:(outside?.108:.138)+.003*k}))
+      }
+      return list
+    })
+    // Each completion inks one half of an engraved orbit. The last movement
+    // sends all four answering crests down the outer wings on different beats.
+    wings=tones.map((_,i)=>{
+      const left=i<2
+      const angle=(i%2===0 ? 1:-1)*.215
+      return [-1,0,1].map(k=>{
+        const path=byDistance(u=>{
+          const t=(left?PI:0)+(u-.5)*PI
+          const x=max(w*.488,r*1.38)*cos(t)
+          const y=r*(.523+k*.031*sin(PI*u))*sin(t)
+          return [cx+x*cos(angle)-y*sin(angle),cy+x*sin(angle)+y*cos(angle),r*.27*sin(t)]
+        })
+        return particleRoute(path,{count:k===0?158:94,drift:.086+.012*k,tails:k===0?4:0,seed:33+43*i+k,spacing:.0048})
+      })
+    })
+    orbits=tones.map((color,i)=>{
+      const a=PI*(.12+.25*i)
+      const group=[]
+      for(let k=-2;k<=2;k++){
+        const loop=byDistance(u=>{
+          const t=u*tau-Math.PI*.5+i
+          const x=r*(.86+.033*k)*cos(t)
+          const y=r*(.28+.02*k)*sin(t)
+          const z=.32*sin(t)
+          return [cx+(x*cos(a)-y*sin(a))/(1+z),cy+(x*sin(a)+y*cos(a))/(1+z),z*r]
+        })
+        thread(b,loop,color,k===0?.39:.18,.82)
+        group.push(particleRoute(loop,{count:80,seed:i+48+k*18,drift:.073+.004*k,tails:k===0?3:0,spacing:.006}))
+      }
+      return group
+    })
+    b.globalCompositeOperation='source-over'
+    b.globalAlpha=1
+  }
+  function paint({lanes,beat,time,counts,need,recent,age,still,final,drawback,active}){
+    g.globalCompositeOperation='source-over'
+    g.globalAlpha=1
+    g.drawImage(plate,0,0,w,h)
+    g.globalCompositeOperation='lighter'
+    for(let i=0;i<stars.length;i++){
+      const [x,y,a,s,c]=stars[i]
+      ray(g,x,y,s,s*1.5,c,a*(.54+.4*sin(i+time*.77)))
+    }
+    const mix=lanes.reduce((sum,v)=>sum+v.gain,0)/4
+    const breath=still?0:drawback
+    let color
+    function emit(x,y,z,k,seed,u,tail){
+      const a=min(.99,k*(1.8-z/r))
+      const s=(.53+pow(seed,5)*1.29)*(1.18-z/r)*(tail?.6:1)
+      g.globalAlpha=a
+      g.fillStyle=seed>.934 ? chalk : color
+      g.fillRect(x-s/2,y-s/2,s,s)
+      if (!tail && seed>.968 && a>.12) {
+        glow(g,x,y,4+10*k,color,.42*a)
+        ray(g,x,y,s*1.6,s*2.7,chalk,.92*a)
+      }
+    }
+    lanes.forEach((v,i)=>{
+      color=tones[i]
+      const energy=(.15+.88*v.gain)*(1-.45*breath)
+      const base={beat:active?beat:time*.85,still,stride:compact?2:1,gain:energy,front:v.front,attack:v.attack}
+      for(const draw of routes[i]) draw(base,emit)
+      const spin={...base,reverse:i%2===0,gain:.14+energy*(final?1:.81)}
+      for(const draw of orbits[i]) draw(spin,emit)
+      if(v.memory>0) {
+        const outer={...base,gain:v.memory*(.42+energy*(final?1.35:.83)),reverse:i===0||i===3}
+        for (const draw of wings[i]) draw(outer,emit)
+      }
+      const a=PI-i*PI*.5
+      const theta=a+PI*.25
+      if(v.memory>0){
+        const q=r*1.064
+        ellipse(g,cx,cy,q,q,0,color,.84,1+r*.008,a+.034,a+.034+1.5*v.memory/.86)
+        glow(g,cx+cos(theta)*q,cy+sin(theta)*q,r*.52,color,.24*v.memory)
+      }
+      // Orbiting jewel with a short wake on the same ellipse as its dial.
+      const t=(i%2?-1:1)*base.beat*.24+theta
+      const rot=PI*(.12+.25*i)
+      for(let k=0;k<=(still?0:15);k++) {
+        const u=t-(i%2?-1:1)*k*.018
+        const z=1+.32*sin(u)
+        const x=r*.86*cos(u)/z,y=r*.28*sin(u)/z
+        const px=cx+x*cos(rot)-y*sin(rot),py=cy+x*sin(rot)+y*cos(rot)
+        if(!k){
+          glow(g,px,py,15+42*energy,color,.56+energy)
+          ray(g,px,py,5+7*energy,7+13*energy,'#fffbee',.9)
+        }
+        dot(g,px,py,k?1.2:2.1,color,.84*(1-k/16))
+      }
+      const p=items[i]
+      if(v.gain>.02)glow(g,p.x,p.y,size*1.65,color,.33*v.gain)
+      for(let k=0;k<need;k++){
+        const rad=size*(.52+.054*k)
+        const on=counts[i]>k
+        ellipse(g,p.x,p.y,rad,rad,0,on?color:metal,on?.93:.54,on?1.9:.83)
+        const x=p.x+(k-(need-1)*.5)*12
+        const y=p.y-size*.61
+        if(on)ray(g,x,y,5,6,color,.92)
+        else ellipse(g,x,y,2.45,2.45,0,metal,.9)
+      }
+      if(i===recent && age>=0 && age<1.16 && !still){
+        ellipse(g,p.x,p.y,size*(.48+.56*(1-(1-age/1.16)**3)),size*(.48+.56*(1-(1-age/1.16)**3)),0,color,.82*(1-age/1.16))
+      }
+    })
+    // Nested brass sun. Opaque centre keeps high-energy paths from whitening it.
+    g.globalCompositeOperation='source-over'
+    dot(g,cx,cy,.225*r,'#061023',.91)
+    g.globalCompositeOperation='lighter'
+    for(let j=0;j<48;j++) {
+      const a=j*tau/48+beat*.04
+      const s=j%6===0?2.1:.72
+      dot(g,cx+cos(a)*r*.264,cy+sin(a)*r*.264,s,metal,.77)
+    }
+    for(const f of [.158,.18,.222,.235]) ellipse(g,cx,cy,r*f,r*f,0,metal,.71,.87)
+    glow(g,cx,cy,r*.67,'#ffa94c',.28+.39*mix)
+    glow(g,cx,cy,r*.225,chalk,.55+.45*mix)
+    const sun=r*(.155+.074*mix)*(1-.49*breath)
+    g.save()
+    g.translate(cx,cy)
+    g.rotate(PI*.25)
+    ray(g,0,0,.74*sun,.74*sun,metal,.88)
+    g.restore()
+    ray(g,cx,cy,sun,sun*1.48,chalk,.99)
+    ray(g,cx,cy,sun*3.2,sun*.35,metal,.56)
+    g.globalAlpha=1
+    g.globalCompositeOperation='source-over'
+  }
+  return {resize,paint}
+}
+
+return {createSky}
+})()
+const part7=(()=>{
+const {CueGate,BarDeck}=part0
+const {touchBank,voiceAt}=part1
+const {LightScore}=part2
+const {padLayout,bindPads}=part3
+const {compose,bpm,titles}=part4
+const {createSky}=part6
+
+const el=s=>document.querySelector(s)
+const tones=['#70d8ff','#6ef2be','#ffc073','#d3a1ff']
+const names=['Rain','Reed','Brass','Glass'], keys=['A','S','D','F']
+const symbols=[
+  '<path d="M4 13 Q8 8 14 13 T24 13 T34 13 M4 20 Q8 15 14 20 T24 20 T34 20 M8 27 Q12 23 17 27 T29 27"/>',
+  '<path d="M19 34V13M19 4C36 14 30 26 19 29C8 26 2 14 19 4ZM19 24L12 16M19 20L25 13"/>',
+  '<circle cx="19" cy="19" r="7"/><path d="M19 2V9M19 29V36M2 19H9M29 19H36M8 8L12 12M26 26L30 30M8 30L12 26M26 12L30 8"/>',
+  '<path d="M19 2Q16 17 4 19Q16 21 19 36Q22 21 34 19Q22 17 19 2Z"/><circle cx="29" cy="8" r="1.5"/><circle cx="9" cy="30" r="1.5"/>'
+]
+const pads=names.map((name,i)=>{
+  const b=document.createElement('button')
+  b.className='pad'
+  b.style.setProperty('--ink',tones[i])
+  b.innerHTML='<span class="glass"><svg viewBox="0 0 38 38" aria-hidden="true">'+symbols[i]+'</svg></span><span class="name"><b>'+keys[i]+'</b>'+name+'</span>'
+  el('#instrument').append(b)
+  return b
+})
+const songs=titles.map((title,i)=>{
+  const b=document.createElement('button')
+  b.className='song'
+  b.innerHTML='<span>'+['I','II','III'][i]+'</span> '+title
+  b.addEventListener('click',()=>{if (!paused && deck && gate.stage>=i) book(i)})
+  el('#movements').append(b)
+  return b
+})
+const dots=[...document.querySelectorAll('#pulse i')]
+const hold=el('#hold'), memory=el('#memory'), prompt=el('#prompt')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const sky=createSky(el('canvas'),tones)
+const gate=new CueGate({needs:[1,2],run:4,gap:1.45})
+const lights=new LightScore({tiers:[0,.49,.86],cycle:12,routes:[[0,4.4],[3.5,4.5],[1.6,4.1],[6.3,4.5]]})
+const clips=[],factory={createBuffer:(numberOfChannels,length,sampleRate)=>new AudioBuffer({numberOfChannels,length,sampleRate})}
+let ctx,deck,bank,paused=false,showMemory=true,last=-Infinity,error='',ready=false,booked=null
+let recent=-1, visible=-1, layout, size
+const prepare=i=>clips[i]??=compose(factory,i)
+function start() {
+  if (!ctx) {
+    ctx=new AudioContext()
+    const mix=ctx.createGain(), safety=ctx.createDynamicsCompressor()
+    mix.gain.value=.85
+    safety.threshold.value=-6
+    safety.ratio.value=5
+    mix.connect(safety).connect(ctx.destination)
+    bank=touchBank(ctx,mix,10)
+    deck=new BarDeck(ctx,mix,bpm)
+  }
+  if (ctx.state!=='running') ctx.resume().catch(fail)
+  paused=false
+  hold.disabled=false
+  if (!ready) {ready=true;book(0)}
+}
+function fail() {
+  error='Sound unavailable · Restart to try again'
+}
+function book(id) {
+  if (booked!==null) return
+  booked=id
+  deck.cue(id,prepare).catch(fail)
+}
+function sync() {
+  if (!ready) return
+  const id=deck.sync()
+  if (id===null) return
+  visible=id
+  booked=null
+  gate.arrive(id)
+  if (gate.pending!==null) book(gate.pending)
+}
+function strike(i) {
+  try {
+    start()
+    sync()
+    const now=ctx.currentTime
+    const song=deck.at()
+    const hit=(visible<0 || visible===gate.stage) ? gate.hit(i,now) : {tier:gate.earned[i], request:null}
+    const note=voiceAt(song?.clip.chart || prepare(0).chart,song?.seconds || 0,deck.bar,i,
+      {gap:now-last,strength:hit.sealed?1.14:1})
+    bank.play(note,i)
+    lights.touch(i,now,hit.tier)
+    recent=i
+    last=now
+    if (hit.request!==null) book(hit.request)
+    buttonState()
+  } catch {fail()}
+}
+bindPads(pads,keys,strike)
+hold.onclick=()=>{
+  if (paused) start()
+  else {paused=true;ctx.suspend().catch(fail)}
+  buttonState()
+}
+el('#reset').onclick=()=>{
+  bank?.reset()
+  deck?.reset()
+  gate.reset()
+  lights.reset()
+  ready=paused=false
+  if (!showMemory) memory.click()
+  hold.disabled=true
+  booked=null
+  visible=recent=-1
+  last=-Infinity
+  error=''
+  buttonState()
+}
+memory.onclick=()=>{
+  showMemory=!showMemory
+  memory.setAttribute('aria-pressed',showMemory)
+  memory.querySelector('span').textContent=showMemory?'Keep light on':'Keep light off'
+}
+function hint() {
+  if(error) return error
+  if(paused) return 'Touch a star to resume'
+  if(!ready) return 'Play all four stars in any order'
+  if(booked!==null && visible!==-1) return titles[booked]+' on the next bar'
+  if(visible>=0 && visible<gate.stage) return 'Replay · Return to '+titles[gate.stage]
+  if(!gate.need) return 'All voices open · Play freely'
+  if(gate.closing) return ['Play four quick notes','Three more in a row','Two more in a row','One last note'][gate.streak] || 'The stars are gathering'
+  const left=gate.counts.reduce((n,x)=>n+gate.need-x,0)
+  if (gate.need===2 && left===8) return 'Play each star twice'
+  if (left===1) return names[gate.counts.indexOf(gate.need-1)]+' · One more touch'
+  if (gate.need===1) return 'Light '+left+' more stars'
+  return 'Fill the twin rings · '+left+' notes left'
+}
+let oldState=''
+function buttonState() {
+  const msg=hint()
+  if (prompt.textContent!==msg) prompt.textContent=msg
+  const state=[visible,booked,gate.stage,...gate.counts,paused,ready].join(',')
+  if (oldState===state) return
+  oldState=state
+  hold.querySelector('path').setAttribute('d',paused?'M8 5L18 12L8 19Z':'M7 5V19M17 5V19')
+  hold.querySelector('span').textContent=paused?'Resume':'Pause'
+  const play=Math.max(0,visible)
+  songs.forEach((b,i)=>{
+    b.disabled=i>gate.stage || i===play || booked!==null || paused
+    b.title=i>gate.stage?'Complete the current movement':i===play?'Current movement':'Return to '+titles[i]
+    b.setAttribute('aria-current',i===play?'true':'false')
+  })
+  pads.forEach((b,i)=>{
+    const free=play<gate.stage || !gate.need
+    b.dataset.done=free || gate.counts[i]===gate.need
+    b.setAttribute('aria-label',names[i]+', '+keys[i]+(free?', free play':', '+gate.counts[i]+' of '+gate.need))
+  })
+}
+function resize(){
+  const box=el('main').getBoundingClientRect()
+  const w=box.width,h=box.height,small=w<=730
+  size=Math.min(94,Math.max(50,Math.min(w*.175,h*.107)))
+  const spread=Math.min(w*(small?.367:.31),h*.64)
+  const y=prompt.offsetTop-size*.5-
+    (small ? h<=640 ? 38 : 68 : 58)
+  const points=tones.map((_,i)=>({x:w/2+spread*(i-1.5)/1.5,y:y-(i===0||i===3?Math.min(44,h*.044):0)}))
+  layout=padLayout(points,w,h,{size,gap:4})
+  layout.items.forEach(({x,y},i)=>Object.assign(pads[i].style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'}))
+  sky.resize(w,h,layout.items,size)
+}
+let prev=-Infinity
+function frame(t){
+  requestAnimationFrame(frame)
+  const still=reduced.matches
+  if (t-prev<(still?65:14)) return
+  prev=t
+  sync()
+  const song=ready ? deck.at() : null
+  const now=ready ? ctx.currentTime : 0
+  gate.expire(now)
+  buttonState()
+  const beat=song?.beat??0
+  const section=song?.id??0, final=section===2
+  const lead=ready ? [0,1,-1][section] : -1
+  const parts=song?.clip.levels(song.seconds)
+  const opening=final?Math.min(1,song.elapsed/.55):0
+  const drawback=gate.closing ? gate.streak/4 : 0
+  const lanes=lights.sample({seconds:now,beat,lead,parts,arrival:opening,drawback,still})
+  if (!showMemory) lanes.forEach((v,i)=>{
+    v.memory=0
+    if (i!==lead && v.attack===-1) v.gain=final?.12:0
+  })
+  const free=section<gate.stage || !gate.need
+  sky.paint({lanes,beat:still?0:beat,time:still?0:ready?now:t*.00018,
+    counts:free?[1,1,1,1]:gate.counts,need:free?1:gate.need,
+    recent,age:now-last,still,final,drawback,active:ready})
+  dots.forEach((p,i)=>p.classList.toggle('on',ready && !still && i===Math.floor(beat)%4))
+}
+buttonState()
+new ResizeObserver(resize).observe(el('main'))
+resize()
+requestAnimationFrame(frame)
+// Prepare the opening chord before input without starting an audio context.
+setTimeout(()=>prepare(0),0)
+setTimeout(()=>prepare(1),380)
+setTimeout(()=>prepare(2),780)
+
+return {}
+})()
+</script>
+</body>
+</html>
