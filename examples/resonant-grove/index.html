@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100f21">
+<title>The Resonant Grove · Pixel Rhythms Labs</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#fff3d9;--metal:#ffd697}
+body{margin:0;overflow:hidden;background:#100f21;color:var(--paper);font:16px Georgia,'Times New Roman',serif}
+main,#garden,#controls,.vignette{position:fixed;inset:0;width:100%;height:100%}
+#garden{display:block;touch-action:none;outline:none}
+.vignette{pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 43%,#0e082532 82%,#08091d8f 107%),
+radial-gradient(ellipse at 11% 7%,#07081999,transparent 28%),linear-gradient(180deg,#05081980,transparent 22%,transparent 78%,#070717a8)}
+header,nav,#controls,footer{pointer-events:none;user-select:none}
+header{position:absolute;left:3.42vw;top:max(4.6vh,env(safe-area-inset-top));text-shadow:0 2px 12px #151029}
+.signature,.eyebrow,button,.cap{font:500 11px/1.15 'Arial',sans-serif;text-transform:uppercase;letter-spacing:.17em}
+.signature{display:flex;align-items:center;gap:11px;color:var(--metal);font-size:10px;letter-spacing:.31em}
+h1,h2{font-weight:400;letter-spacing:-.044em;font-size:clamp(31px,3.38vw,64px);line-height:1.15;margin:6px 0}
+h1 em,h2 em{font-weight:400}
+button{color:inherit;cursor:pointer;background:none;border:none;pointer-events:auto;min-width:44px;min-height:44px;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid #ffe1ab;outline-offset:3px}
+nav{position:absolute;top:4.8vh;right:3vw;display:flex;gap:4px;align-items:center}
+nav button{display:grid;place-items:center;text-shadow:0 1px 7px #0d0c18}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.52;stroke-linecap:round;stroke-linejoin:round}
+#guide{border:1px solid #ffedcc66;border-radius:40px;padding:0 20px 0 21px;margin-left:13px;font-size:10px;background:#14102940}
+#guide:hover,nav button:hover,dialog button:hover{color:#ffd296}
+#controls button{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:17px Georgia,serif;text-shadow:0 1px 5px #0a0921,0 0 5px #0a0921;letter-spacing:0}
+#controls button:before{content:'';display:block;position:absolute;left:50%;top:50%;width:26px;height:26px;border:1px solid #ffefbe58;transform:translate(-50%,-50%) rotate(45deg);background:#170e2d35;z-index:-1}
+#controls button[data-hit="1"]{color:#ffe2a1}
+#controls button[data-hit="1"]:before{border-color:#ffda8e;box-shadow:0 0 17px #ffbe547d}
+footer{position:absolute;width:100%;bottom:max(4.1vh,env(safe-area-inset-bottom));text-align:center;text-shadow:0 1px 4px #050412}
+#prompt{font-size:clamp(16px,1.38vw,24px);font-style:italic;letter-spacing:.01em;margin:0 auto;padding:0 14px}
+#prompt:before,#prompt:after{content:'';display:inline-block;width:54px;height:1px;background:linear-gradient(90deg,transparent,#ffd994b0);margin:0 16px;vertical-align:middle}
+#prompt:after{transform:rotate(180deg)}
+#load{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);font-size:19px;text-align:center;pointer-events:none}
+dialog{background:#15132aef;color:var(--paper);padding:32px 34px;border:1px solid #e7bf8666;max-width:min(430px,92vw);border-radius:6px;box-shadow:0 12px 58px #08061194;max-height:92dvh}
+dialog::backdrop{background:#0d091e70;backdrop-filter:blur(6px)}
+dialog h2{font-size:34px;margin:16px 0}
+dialog p{font:16px/1.5 Georgia,serif;color:#e8dfd7}
+dialog strong{font-weight:400;color:#ffd99d}
+dialog label{display:flex;align-items:center;gap:12px;font:14px Arial,sans-serif;min-height:44px;cursor:pointer}
+dialog input{accent-color:#ffce87;width:17px;height:17px}
+#close{position:absolute;top:16px;right:12px;font:27px Georgia,serif}
+.eyebrow{color:var(--metal)}
+.choices{border-top:1px solid #fad99e44;padding-top:12px}
+@media(max-width:760px){
+ header{left:21px;top:24px}h1{font-size:clamp(23px,5vw,32px)}
+ .signature{font-size:8px;letter-spacing:.19em;gap:6px}
+ .signature svg{width:20px;height:18px}
+ nav{top:16px;right:11px;gap:0}
+ #guide{border:0;padding:0 5px;margin:0;background:none;font-size:0}
+ #guide:after{content:'?';font:italic 20px Georgia,serif;border:1px solid #ffe5bc88;border-radius:50%;width:23px;height:23px}
+ #prompt:before,#prompt:after{display:none}
+ #controls button{font-size:14px}
+ #controls button:before{width:21px;height:21px}
+}
+@media(max-height:550px){
+ header{top:13px}h1{font-size:26px;margin-top:2px}.signature{display:none}
+ nav{top:7px}footer{bottom:2.5vh}#prompt{font-size:15px}
+ #controls button:before{border:0;background:none;box-shadow:none!important}
+ #controls button{font-size:13px}
+}
+@media(max-width:370px){header{left:12px}nav{top:8px;right:2px}.signature{letter-spacing:.08em}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="garden" aria-label="Five playable chimes in a moonlit grove"></canvas>
+<div class="vignette"></div>
+<header>
+<div class="signature"><svg width="30" height="23" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q14 -5 28 12Q15 29 2 12ZM7 10v4m4-8v12m4-16v20m4-15v10m4-7v4"/></svg>Pixel Rhythms Labs</div>
+<h1>The <em>Resonant</em> Grove</h1>
+</header>
+<div id="controls" aria-label="Play chimes" role="group"></div>
+<footer><p id="prompt" aria-live="polite">Brush the five chimes or play A S D F G</p></footer>
+<nav aria-label="Instrument controls">
+<button id="mute" aria-label="Mute" title="Mute (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="sound" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="reset" aria-label="Reset performance" title="Reset (R)"><svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 .3 7M4 4v5h5"/></svg></button>
+<button id="guide" aria-label="Field guide">Field guide</button>
+</nav>
+<div id="load" role="status">Tuning the chimes…</div>
+</main>
+<dialog aria-labelledby="heading">
+<button id="close" aria-label="Close guide">×</button>
+<div class="eyebrow">Field guide</div>
+<h2 id="heading">A listening <em>garden</em></h2>
+<p>Tap a bronze chime or its tree. Drag across the bells, or press <strong>A S D F G</strong>. A lower tone follows each strike through the roots.</p>
+<p>Visit all five in any order. The canopy answers in reverse. Try playing <strong>A D A D A</strong>, then <strong>A G A G A</strong>. Watch the colors separate and come home.</p>
+<p>Drag the open sky to turn the view. Use <strong>← →</strong> to turn, <strong>M</strong> to mute and <strong>R</strong> to clear the phrase and center the camera.</p>
+<div class="choices">
+<label><input type="checkbox" id="rays" checked>Crossing light</label>
+<label><input type="checkbox" id="palette" checked>Interval colors</label>
+<label><input type="checkbox" id="detail" checked>Engraved metal</label>
+<label><input type="checkbox" id="still">Reduced motion</label>
+</div>
+</dialog>
+<script type="module" src="grove.mjs"></script>
+</body>
+</html>
